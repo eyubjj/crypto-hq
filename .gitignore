@@ -1,0 +1,31 @@
+# dependencies and build
+node_modules/
+dist/
+dist-ssr/
+build/
+out/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# env and secrets — never commit passcodes, KDF files, or tokens
+.env
+.env.*
+!.env.example
+*passcode*
+*kdf.json
+*.pem
+*.key
+
+# test artifacts
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

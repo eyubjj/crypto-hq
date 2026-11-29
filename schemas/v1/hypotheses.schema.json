@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eyubjj/forex-desk/crypto/data/schema/v1/hypotheses.schema.json",
+  "title": "crypto HQ hypotheses.json v1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "oos_start",
+    "oos_end",
+    "train_end",
+    "starting_equity_usd",
+    "hypotheses",
+    "benchmarks"
+  ],
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "start_equity_usd",
+        "end_equity_usd",
+        "total_return_pct",
+        "cagr_pct",
+        "sharpe",
+        "max_drawdown_pct",
+        "calmar",
+        "n_trades",
+        "turnover",
+        "fees_usd",
+        "hit_rate",
+        "excess_vs_bh_mirrored_pct",
+        "excess_vs_bh_btc_pct",
+        "tax_drag_equity_usd",
+        "tax_drag_return_pct",
+        "kill_switch_tripped",
+        "funding_unmodeled"
+      ],
+      "properties": {
+        "start_equity_usd": {
+          "type": "number"
+        },
+        "end_equity_usd": {
+          "type": "number"
+        },
+        "total_return_pct": {
+          "type": "number"
+        },
+        "cagr_pct": {
+          "type": "number"
+        },
+        "sharpe": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_drawdown_pct": {
+          "type": "number"
+        },
+        "calmar": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n_trades": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turnover": {
+          "type": "number"
+        },
+        "fees_usd": {
+          "type": "number"
+        },
+        "hit_rate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "excess_vs_bh_mirrored_pct": {
+          "type": "number"
+        },
+        "excess_vs_bh_btc_pct": {
+          "type": "number"
+        },
+        "tax_drag_equity_usd": {
+          "type": "number"
+        },
+        "tax_drag_return_pct": {
+          "type": "number"
+        },
+        "kill_switch_tripped": {
+          "type": "boolean"
+        },
+        "kill_switch_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "funding_unmodeled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "venue_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oos"
+      ],
+      "properties": {
+        "oos": {
+          "$ref": "#/$defs/metrics"
+        },
+        "is": {
+          "$ref": "#/$defs/metrics"
+        },
+        "continuous": {
+          "$ref": "#/$defs/metrics"
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "generated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "oos_start": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "oos_end": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "train_end": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "starting_equity_usd": {
+      "type": "number"
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "status",
+          "venues"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "backtest",
+              "oos_pass",
+              "oos_fail",
+              "paper",
+              "retired"
+            ]
+          },
+          "venues": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "spot",
+              "nano_perp"
+            ],
+            "properties": {
+              "spot": {
+                "$ref": "#/$defs/venue_block"
+              },
+              "nano_perp": {
+                "$ref": "#/$defs/venue_block"
+              }
+            }
+          }
+        }
+      }
+    },
+    "benchmarks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bh_mirrored",
+        "bh_btc"
+      ],
+      "properties": {
+        "bh_mirrored": {
+          "$ref": "#/$defs/venue_block"
+        },
+        "bh_btc": {
+          "$ref": "#/$defs/venue_block"
+        }
+      }
+    }
+  }
+}

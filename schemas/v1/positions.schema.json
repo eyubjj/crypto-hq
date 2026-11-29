@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eyubjj/forex-desk/crypto/data/schema/v1/positions.schema.json",
+  "title": "crypto HQ positions.json v1.0.0",
+  "description": "50% weight and 1.0x leverage caps are enforced at fill (see RISK_POLICY.md). Mark-to-market drift may take weight or gross exposure above those caps; this schema does not reject that.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "as_of_bar_date",
+    "venue",
+    "hypothesis_id",
+    "cash_usd",
+    "gross_exposure_usd",
+    "gross_exposure_x",
+    "net_exposure_x",
+    "positions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "as_of_bar_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "venue": {
+      "enum": [
+        "spot",
+        "nano_perp"
+      ]
+    },
+    "hypothesis_id": {
+      "enum": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ]
+    },
+    "cash_usd": {
+      "type": "number"
+    },
+    "gross_exposure_usd": {
+      "type": "number"
+    },
+    "gross_exposure_x": {
+      "type": "number"
+    },
+    "net_exposure_x": {
+      "type": "number"
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "instrument",
+          "venue",
+          "qty",
+          "qty_unit",
+          "avg_cost_usd",
+          "mark_usd",
+          "notional_usd",
+          "weight",
+          "unrealized_pnl_usd",
+          "leverage"
+        ],
+        "properties": {
+          "asset": {
+            "enum": [
+              "BTC",
+              "ETH",
+              "XRP",
+              "SOL"
+            ]
+          },
+          "instrument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "venue": {
+            "enum": [
+              "spot",
+              "nano_perp"
+            ]
+          },
+          "qty": {
+            "type": "number"
+          },
+          "qty_unit": {
+            "enum": [
+              "coin",
+              "contract"
+            ]
+          },
+          "avg_cost_usd": {
+            "type": "number"
+          },
+          "mark_usd": {
+            "type": "number"
+          },
+          "notional_usd": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "unrealized_pnl_usd": {
+            "type": "number"
+          },
+          "leverage": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

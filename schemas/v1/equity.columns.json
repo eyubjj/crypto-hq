@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "crypto/data/equity.csv",
+  "column_order_locked": true,
+  "notes": "_pct columns are percentage points (-15.0 = -15%). Dates are UTC YYYY-MM-DD. Long format: one row per date per series_id.",
+  "columns": [
+    {
+      "name": "date",
+      "type": "date",
+      "required": true,
+      "description": "UTC calendar date YYYY-MM-DD"
+    },
+    {
+      "name": "series_id",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "H1_spot",
+        "H1_nano",
+        "H2_spot",
+        "H2_nano",
+        "H3_spot",
+        "H3_nano",
+        "H4_spot",
+        "H4_nano",
+        "BH_MIRRORED",
+        "BH_BTC"
+      ]
+    },
+    {
+      "name": "venue",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "spot",
+        "nano_perp",
+        "benchmark"
+      ]
+    },
+    {
+      "name": "equity_usd",
+      "type": "number",
+      "required": true,
+      "description": "Mark-to-close paper equity after costs"
+    },
+    {
+      "name": "cash_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "holdings_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "daily_return_pct",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "cum_return_pct",
+      "type": "number",
+      "required": true,
+      "description": "From slice start"
+    },
+    {
+      "name": "drawdown_pct",
+      "type": "number",
+      "required": true,
+      "description": "From high-water mark; negative or zero"
+    },
+    {
+      "name": "tax_drag_equity_usd",
+      "type": "number",
+      "required": true,
+      "description": "equity_usd minus 35% of cumulative realized net gains"
+    }
+  ]
+}

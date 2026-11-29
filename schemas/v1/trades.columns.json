@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "crypto/data/trades.csv",
+  "column_order_locked": true,
+  "columns": [
+    {
+      "name": "trade_id",
+      "type": "string",
+      "required": true,
+      "description": "Stable unique id, e.g. H1-spot-000001"
+    },
+    {
+      "name": "ts_utc",
+      "type": "datetime",
+      "required": true,
+      "description": "ISO-8601 UTC ending in Z"
+    },
+    {
+      "name": "bar_date",
+      "type": "date",
+      "required": true,
+      "description": "Fill bar date YYYY-MM-DD"
+    },
+    {
+      "name": "hypothesis_id",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ]
+    },
+    {
+      "name": "venue",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "spot",
+        "nano_perp"
+      ]
+    },
+    {
+      "name": "instrument",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "buy",
+        "sell"
+      ]
+    },
+    {
+      "name": "qty",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "qty_unit",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "coin",
+        "contract"
+      ]
+    },
+    {
+      "name": "price_usd",
+      "type": "number",
+      "required": true,
+      "description": "Fill price (spot per coin, or underlying mark for nano)"
+    },
+    {
+      "name": "notional_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "fee_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "slippage_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "contract_fee_usd",
+      "type": "number",
+      "required": true,
+      "description": "0 on spot; 0.15 * |delta contracts| on nano"
+    },
+    {
+      "name": "total_cost_usd",
+      "type": "number",
+      "required": true,
+      "description": "fee_usd + slippage_usd + contract_fee_usd"
+    },
+    {
+      "name": "realized_pnl_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "reason",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "signal_entry",
+        "signal_exit",
+        "rebalance",
+        "kill_switch",
+        "contract_round",
+        "cap_clip",
+        "initial_entry"
+      ]
+    }
+  ]
+}
