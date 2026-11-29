@@ -134,6 +134,7 @@ a:hover { color: var(--ink); }
 .lock-field.has-error input { border-color: var(--loss); }
 .lock-field .btn { min-height: 44px; }
 .lock-error { min-height: 22px; margin: 10px 0 0; color: var(--loss); font-size: 14px; }
+.lock-fineprint { margin: 6px 0 0; color: var(--ink-3); font-size: 13px; }
 .state-title { font-size: 26px; font-weight: 680; font-stretch: 110%; margin: 20px 0 6px; }
 .state-body { color: var(--ink-2); margin: 0 0 20px; }
 

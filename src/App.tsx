@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchEnvelope, unlock, EnvelopeError, type Desk } from './data.ts';
+import { fetchEnvelope, unlock, openWithKey, EnvelopeError, type Desk } from './data.ts';
+import { forgetKey, loadRememberedKey, rememberKey, requestPersist } from './lib/remember.ts';
 import type { Envelope } from './lib/envelope.ts';
 import { LockScreen } from './components/LockScreen.tsx';
 import { Dashboard } from './components/Dashboard.tsx';
@@ -13,13 +14,26 @@ type Phase =
 
 export function App() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
-  // Session-only key: kept in memory, dropped on lock or tab close. Never persisted.
+  // In-memory key for this tab. The raw key (+ salt/iter, never the passcode or plaintext) is also
+  // remembered in localStorage so the desk stays unlocked on this device until Lock.
   const keyRef = useRef<CryptoKey | null>(null);
 
   const load = useCallback(async () => {
     setPhase({ kind: 'loading' });
     try {
       const env = await fetchEnvelope();
+      // Stay on the skeleton while trying the remembered key, so the Lock screen never flashes.
+      const saved = await loadRememberedKey(env);
+      if (saved) {
+        try {
+          const desk = await openWithKey(env, saved);
+          keyRef.current = saved;
+          setPhase({ kind: 'ready', desk });
+          return;
+        } catch {
+          forgetKey(); // stale or wrong key: forget it and ask for the passcode
+        }
+      }
       setPhase({ kind: 'locked', env });
     } catch (e) {
       const err = e as EnvelopeError;
@@ -34,6 +48,7 @@ export function App() {
     try {
       const { key, desk } = await unlock(phase.env, passcode);
       keyRef.current = key;
+      if (await rememberKey(key, { salt: phase.env.salt, iter: phase.env.iter })) requestPersist();
       setPhase({ kind: 'ready', desk });
       return true;
     } catch {
@@ -42,6 +57,7 @@ export function App() {
   }, [phase]);
 
   const onLock = useCallback(() => {
+    forgetKey();
     keyRef.current = null;
     void load();
   }, [load]);

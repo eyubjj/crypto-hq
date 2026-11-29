@@ -41,14 +41,14 @@ export function b64decode(s: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-export async function deriveKey(rawPasscode: string, saltB64: string, iter: number, usage: KeyUsage[] = ['decrypt']): Promise<CryptoKey> {
+export async function deriveKey(rawPasscode: string, saltB64: string, iter: number, usage: KeyUsage[] = ['decrypt'], extractable = false): Promise<CryptoKey> {
   const code = normalizePasscode(rawPasscode);
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt: b64decode(saltB64), iterations: iter, hash: 'SHA-256' },
     base,
     { name: 'AES-GCM', length: 256 },
-    false,
+    extractable,
     usage,
   );
 }

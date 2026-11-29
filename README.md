@@ -39,5 +39,5 @@ CRYPTO_HQ_PASSCODE=ci-test-passcode-not-for-prod npm run e2e   # desktop 1440x90
 ## Security
 
 - Read-only paper research. There are no API or trading keys, no brokerage endpoints and no order controls. CI fails if order-call identifiers, Coinbase auth or order endpoints, or key/secret/JWT material appear anywhere in the repo.
-- The published `data.json` is an AES-256-GCM envelope (PBKDF2-SHA256, 600,000 iterations, the same format and passcode normalization as Desk Buddy). It is decrypted in the browser with Web Crypto. The key is held in memory for the session only. The build fails closed without a passcode, and CI checks that the artifact holds ciphertext only.
+- The published `data.json` is an AES-256-GCM envelope (PBKDF2-SHA256, 600,000 iterations, the same format and passcode normalization as Desk Buddy). It is decrypted in the browser with Web Crypto. After a successful unlock, the derived key (raw bytes, plus its salt and iteration count) is remembered in this browser under `cryptohq_*` localStorage keys, so the desk stays unlocked on this device until you press Lock. The passcode and the decrypted data are never stored. The build fails closed without a passcode, and CI checks that the artifact holds ciphertext only.
 - The passcode and KDF salt live outside the repo (`~/desk-config/`). CI uses a fake test passcode only.

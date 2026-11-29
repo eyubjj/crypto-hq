@@ -55,6 +55,7 @@ export function LockScreen({ onUnlock }: { onUnlock: (passcode: string) => Promi
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Unlocking…' : 'Unlock'}</button>
         </div>
         <p id="lock-error" className="lock-error" role="alert">{error ?? ''}</p>
+        <p className="lock-fineprint">Stays unlocked on this device until you lock it.</p>
       </form>
     </main>
   );

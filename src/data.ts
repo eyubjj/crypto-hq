@@ -1,4 +1,4 @@
-/** Envelope loading + payload parsing for the browser. Plaintext lives only in memory. */
+/** Envelope loading + payload parsing for the browser. Plaintext lives only in memory; it is never persisted. */
 import equityCols from '../schemas/v1/equity.columns.json';
 import tradesCols from '../schemas/v1/trades.columns.json';
 import type { DeskPayload, EquityRow, TradeRow } from './lib/contract.ts';
@@ -30,7 +30,8 @@ export async function fetchEnvelope(): Promise<Envelope> {
 }
 
 export async function unlock(env: Envelope, passcode: string): Promise<{ key: CryptoKey; desk: Desk }> {
-  const key = await deriveKey(passcode, env.salt, env.iter);
+  // Extractable so the unlock can be remembered on this device (raw key only; see lib/remember.ts).
+  const key = await deriveKey(passcode, env.salt, env.iter, ['decrypt'], true);
   const desk = await openWithKey(env, key);
   return { key, desk };
 }

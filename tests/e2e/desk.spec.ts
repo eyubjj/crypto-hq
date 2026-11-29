@@ -1,19 +1,44 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolvePasscode } from '../../scripts/lib/secrets.ts';
+import { CI_TEST_PASSCODE } from '../../scripts/lib/secrets.ts';
 import { REPO_ROOT } from '../../scripts/lib/validate.ts';
 
 /*
- * Passcode: CRYPTO_HQ_PASSCODE / DESK_BUDDY_PASSCODE env (CI uses the fake test code),
- * else the production passcode file on the PC. The value is never logged or asserted in messages.
+ * Passcode: ONLY the synthetic CI test passcode. dist/ must be built with CRYPTO_HQ_PASSCODE set to it
+ * (and CRYPTO_HQ_PASSCODE_FILE pointing at a missing path). The value is never logged or asserted in messages.
  */
 const SHOTS = join(REPO_ROOT, 'shots');
 
+const KEY_STORAGE = 'cryptohq_key';
+const KDF_STORAGE = 'cryptohq_kdf';
+
 function passcode(): string {
-  const p = resolvePasscode();
-  if (!p) throw new Error('no passcode available for e2e (set CRYPTO_HQ_PASSCODE or provide the passcode file)');
-  return p.code;
+  return CI_TEST_PASSCODE;
+}
+
+// Every test starts locked: never inherit a remembered key from another test.
+test.beforeEach(async ({ context }) => {
+  await context.clearCookies();
+  await context.addInitScript(([k, d]) => {
+    if (!sessionStorage.getItem('__e2e_started')) {
+      sessionStorage.setItem('__e2e_started', '1');
+      localStorage.removeItem(k);
+      localStorage.removeItem(d);
+    }
+  }, [KEY_STORAGE, KDF_STORAGE] as const);
+});
+
+async function chqStorage(page: Page) {
+  return page.evaluate(([k, d]) => ({ key: localStorage.getItem(k), kdf: localStorage.getItem(d) }), [KEY_STORAGE, KDF_STORAGE] as const);
+}
+
+async function allStorageValues(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) out.push(s.getItem(s.key(i)!) ?? '');
+    return out;
+  });
 }
 
 function watchErrors(page: Page) {
@@ -139,4 +164,82 @@ test('after-tax drag toggle switches the plotted series', async ({ page }) => {
   expect(changed, 'at least one book should show tax drag at its last bar').toBe(true);
   await noHorizontalOverflow(page);
   expect(errors).toEqual([]);
+});
+
+test.describe('stays unlocked on this device until Lock', () => {
+  test('lock screen shows the fine print', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('.lock-copy')).toHaveText('Read-only paper research desk.');
+    await expect(page.getByText('Stays unlocked on this device until you lock it.', { exact: true })).toBeVisible();
+  });
+
+  test('reload after unlock opens the dashboard without a passcode; storage holds no passcode', async ({ page }) => {
+    const errors = watchErrors(page);
+    await unlock(page);
+    const saved = await chqStorage(page);
+    expect(saved.key, 'key remembered').not.toBeNull();
+    expect(saved.kdf, 'kdf remembered').not.toBeNull();
+    const kdf = JSON.parse(saved.kdf!) as Record<string, unknown>;
+    expect(Object.keys(kdf).sort()).toEqual(['iter', 'salt']);
+    const values = await allStorageValues(page);
+    const normalized = passcode().toLowerCase();
+    for (const v of values) {
+      expect(v.includes(normalized), 'storage must never hold the passcode').toBe(false);
+      for (const m of ['schema_version', 'starting_equity_usd']) expect(v.includes(m), 'storage must never hold plaintext').toBe(false);
+    }
+
+    // Must never show the lock screen on the way back in.
+    let sawLock = false;
+    await page.exposeFunction('__sawLock', () => { sawLock = true; });
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.getElementById('passcode')) (window as unknown as { __sawLock: () => void }).__sawLock();
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.reload();
+    await expect(page.getByTestId('kpi-strip')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('#passcode')).toHaveCount(0);
+    expect(sawLock, 'lock screen flashed during auto-unlock').toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('Lock clears storage (leaves Desk Buddy keys alone) and a reload stays locked', async ({ page }) => {
+    const errors = watchErrors(page);
+    await unlock(page);
+    await page.evaluate(() => {
+      localStorage.setItem('deskbuddy_key', 'deskbuddy-sentinel');
+      localStorage.setItem('deskbuddy_kdf', 'deskbuddy-kdf-sentinel');
+    });
+    await page.getByRole('button', { name: 'Lock Crypto HQ' }).click();
+    await expect(page.locator('#passcode')).toBeVisible({ timeout: 30_000 });
+    expect(await chqStorage(page)).toEqual({ key: null, kdf: null });
+    await page.reload();
+    await expect(page.locator('#passcode')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('kpi-strip')).toHaveCount(0);
+    expect(await chqStorage(page)).toEqual({ key: null, kdf: null });
+    const db = await page.evaluate(() => [localStorage.getItem('deskbuddy_key'), localStorage.getItem('deskbuddy_kdf')]);
+    expect(db).toEqual(['deskbuddy-sentinel', 'deskbuddy-kdf-sentinel']);
+    expect(errors).toEqual([]);
+  });
+
+  const tamper: Array<[string, (kdf: { salt: string; iter: number }, key: string) => { key: string; kdf: string }]> = [
+    ['salt changed', (kdf, key) => ({ key, kdf: JSON.stringify({ ...kdf, salt: 'AAAAAAAAAAAAAAAAAAAAAA==' }) })],
+    ['iter changed', (kdf, key) => ({ key, kdf: JSON.stringify({ ...kdf, iter: kdf.iter + 1 }) })],
+    ['key corrupted (wrong bytes)', (kdf) => ({ key: btoa(String.fromCharCode(...new Array(32).fill(7))), kdf: JSON.stringify(kdf) })],
+    ['key unreadable', (kdf) => ({ key: '%%%not base64%%%', kdf: JSON.stringify(kdf) })],
+  ];
+  for (const [name, mutate] of tamper) {
+    test(`${name}: reload falls back to the Lock screen and clears storage`, async ({ page }) => {
+      const errors = watchErrors(page);
+      await unlock(page);
+      const saved = await chqStorage(page);
+      const next = mutate(JSON.parse(saved.kdf!) as { salt: string; iter: number }, saved.key!);
+      await page.evaluate(([k, d, kv, dv]) => { localStorage.setItem(k, kv); localStorage.setItem(d, dv); }, [KEY_STORAGE, KDF_STORAGE, next.key, next.kdf] as const);
+      await page.reload();
+      await expect(page.locator('#passcode')).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId('kpi-strip')).toHaveCount(0);
+      expect(await chqStorage(page)).toEqual({ key: null, kdf: null });
+      expect(errors).toEqual([]);
+    });
+  }
 });
