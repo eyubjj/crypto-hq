@@ -1,0 +1,5 @@
+{
+  "$comment": "Candidate directories holding the six v1 runtime files, tried in order. CRYPTO_HQ_DATA_DIR overrides this list. Only data from eyubjj/forex-desk origin/main counts as live: point a candidate at a read-only checkout of origin/main crypto/data. Relative paths resolve from the repo root.",
+  "candidates": [],
+  "fixtures": "fixtures"
+}

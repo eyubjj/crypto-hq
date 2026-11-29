@@ -29,3 +29,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# local outputs
+shots/
+.pages-worktree/

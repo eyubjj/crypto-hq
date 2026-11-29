@@ -1,9 +1,43 @@
 # Crypto HQ
 
-Read-only visual desk for a 3-month Coinbase crypto paper-trading sprint.
+Read-only visual desk for a 3-month Coinbase crypto paper-trading sprint (29 Nov 2026 – 28 Feb 2027, paper book USD 2,134.00).
 
-Live app: https://eyubjj.github.io/crypto-hq/
+**Live app:** https://eyubjj.github.io/crypto-hq/
 
-This repository holds a graph-first static PWA, its written spec, tests, and CI. It displays paper research data only — no brokerage, no API or trading keys, and no order controls.
+It is a graph-first static PWA. The equity curve and a synchronized drawdown chart are the hero. Above them sit a KPI strip and QA gate badges. Below them are the H1–H4 spot vs nano comparison, open positions and the trade log. Design rules live in `design/`, and the written spec is [`SPEC.md`](SPEC.md).
 
-The locked v1 data contract (copied under `schemas/v1/`, schema_version `1.0.0`) comes from the private research repo `eyubjj/forex-desk` (`crypto/data/schema/v1/`). Do not edit those schema files except to sync a newly locked version from that source.
+The locked v1 data contract under `schemas/v1/` (schema_version `1.0.0`) is copied verbatim from the private research repo `eyubjj/forex-desk` (`crypto/data/schema/v1/`). Don't edit those files except to sync a newly locked version from that source.
+
+## Data
+
+The build ingests the six v1 runtime files (`status.json`, `equity.csv`, `positions.json`, `trades.csv`, `hypotheses.json`, `qa_gate.json`). It validates the JSON files with Ajv 2020-12 against `schemas/v1/*.json`. It validates the CSV files against `*.columns.json`, including the locked column order.
+
+- **Live:** set `CRYPTO_HQ_DATA_DIR` (or add a path to `data-source.config.json`) to a read-only checkout of `forex-desk` `origin/main` `crypto/data/`. If all six files validate, the desk is labelled live paper data.
+- **Fixtures:** otherwise the build uses `fixtures/`, and the app shows "Fixture data — waiting for Gate 2 live feed". The fixtures are synthetic and deterministic (`npm run fixtures`). They come from simplified H1–H4 rules on simulated prices with the locked cost model, so they are internally consistent. They are not research results.
+
+## Develop
+
+Requires Node.js LTS.
+
+```sh
+npm ci
+npm run validate     # fixtures (and any configured live dir) vs schemas/v1
+npm test             # Vitest unit tests
+npm run lint && npm run typecheck
+npm run guard        # secret + paper-only scan
+
+# production-shaped build with a fake passcode (what CI does)
+CRYPTO_HQ_PASSCODE=ci-test-passcode-not-for-prod CRYPTO_HQ_KDF_FILE=/tmp/kdf.json npm run build
+npx playwright install chromium
+CRYPTO_HQ_PASSCODE=ci-test-passcode-not-for-prod npm run e2e   # desktop 1440x900 + iPhone 390x844, screenshots in shots/
+```
+
+`npm run dev` serves the shell only. The data is always the encrypted `dist/data.json`, so run a build and `npm run preview` to see the full desk.
+
+**Publish** (on the PC, production passcode): `npm run publish:pages` builds, verifies the envelope, scans, and adds a normal commit to the `gh-pages` branch. It never force-pushes. Pages serves from `gh-pages` at `/`.
+
+## Security
+
+- Read-only paper research. There are no API or trading keys, no brokerage endpoints and no order controls. CI fails if order-call identifiers, Coinbase auth or order endpoints, or key/secret/JWT material appear anywhere in the repo.
+- The published `data.json` is an AES-256-GCM envelope (PBKDF2-SHA256, 600,000 iterations, the same format and passcode normalization as Desk Buddy). It is decrypted in the browser with Web Crypto. The key is held in memory for the session only. The build fails closed without a passcode, and CI checks that the artifact holds ciphertext only.
+- The passcode and KDF salt live outside the repo (`~/desk-config/`). CI uses a fake test passcode only.

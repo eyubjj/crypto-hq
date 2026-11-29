@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-29T06:00:00Z",
+  "current_gate": 2,
+  "gates": {
+    "1": {
+      "name": "Spec and risk policy",
+      "status": "pass",
+      "commit": "7064224",
+      "checks": [
+        {
+          "id": "spec_locked",
+          "status": "pass",
+          "detail": "SPEC.md, RISK_POLICY.md and schema v1 on origin/main"
+        }
+      ]
+    },
+    "2": {
+      "name": "Data and backtest engine",
+      "status": "pending",
+      "commit": null,
+      "checks": [
+        {
+          "id": "tests_green",
+          "status": "pending",
+          "detail": "Fixture: pytest not yet run"
+        },
+        {
+          "id": "paper_only_guard",
+          "status": "pending",
+          "detail": "Fixture: static paper-only walk pending"
+        },
+        {
+          "id": "secrets_scan",
+          "status": "pending",
+          "detail": "Fixture: secrets walk pending"
+        },
+        {
+          "id": "no_lookahead",
+          "status": "pending",
+          "detail": "Fixture: fill at open t+1 only"
+        },
+        {
+          "id": "data_integrity",
+          "status": "pass",
+          "detail": "Fixture: synthetic candles, no gaps"
+        },
+        {
+          "id": "deterministic_replay",
+          "status": "pending",
+          "detail": "Fixture: replay check pending"
+        },
+        {
+          "id": "fee_model",
+          "status": "pending",
+          "detail": "Fixture: spot 0.95%/side; nano 0.150% + USD 0.15/contract"
+        },
+        {
+          "id": "params_locked",
+          "status": "pass",
+          "detail": "Fixture: params from SPEC.md section 7"
+        },
+        {
+          "id": "report_written",
+          "status": "pending",
+          "detail": "Fixture: GATE2_REPORT.md not written"
+        }
+      ]
+    },
+    "3": {
+      "name": "Out-of-sample and blind review",
+      "status": "pending",
+      "commit": null,
+      "checks": []
+    },
+    "4": {
+      "name": "Paper runner and visual HQ",
+      "status": "pending",
+      "commit": null,
+      "checks": []
+    },
+    "5": {
+      "name": "Day-90 review",
+      "status": "pending",
+      "commit": null,
+      "checks": []
+    }
+  },
+  "ci": {
+    "workflow": "crypto-ci.yml",
+    "last_status": "unknown"
+  }
+}

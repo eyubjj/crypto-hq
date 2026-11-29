@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Fake passcode for a production-shaped CI build. Never the real one.
+      CRYPTO_HQ_PASSCODE: ci-test-passcode-not-for-prod
+      CRYPTO_HQ_KDF_FILE: /tmp/crypto-hq-ci/crypto_hq_kdf.json
+      CRYPTO_HQ_PASSCODE_FILE: /tmp/crypto-hq-ci/no-passcode-file
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Secret and paper-only scan
+        run: npm run guard
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Schema validation (schemas/v1, Ajv 2020-12 + CSV column order)
+        run: npm run validate
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production-shaped build (test passcode) + envelope check
+        run: npm run build
+
+      - name: Scan built output
+        run: npm run guard
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright (1440x900 and 390x844)
+        run: npm run e2e

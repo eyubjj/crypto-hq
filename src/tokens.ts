@@ -1,0 +1,21 @@
+/** Colour tokens for canvas charts. Mirrors :root in styles.css (dark only). */
+export const C = {
+  canvas: '#0b0d10',
+  surface: '#14171c',
+  surface2: '#1c2026',
+  ink: '#eef0f3',
+  ink2: '#a8afba',
+  ink3: '#8a919c',
+  rule: 'rgba(255,255,255,0.14)',
+  grid: 'rgba(255,255,255,0.05)',
+  crosshair: 'rgba(238,240,243,0.32)',
+  bhMirrored: '#a9b1bd',
+  bhBtc: '#6a7380',
+  gain: '#3fcb88',
+  loss: '#ff6f72',
+  caution: '#e3a64a',
+  gainWashStrong: 'rgba(63,203,136,0.20)',
+  gainWashWeak: 'rgba(63,203,136,0.02)',
+  lossWashStrong: 'rgba(255,111,114,0.20)',
+  lossWashWeak: 'rgba(255,111,114,0.02)',
+} as const;
