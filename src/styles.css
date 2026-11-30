@@ -301,6 +301,66 @@ a:hover { color: var(--ink); }
 .foot { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
 .foot p { margin: 0 0 4px; }
 
+/* ---------- view switcher ---------- */
+.views { display: flex; align-items: stretch; gap: 4px; margin-right: auto; margin-left: 10px; align-self: stretch; }
+.view-link {
+  display: inline-flex; align-items: center; padding: 0 10px; position: relative;
+  font-size: 13.5px; font-weight: 560; color: var(--ink-3); text-decoration: none;
+  transition: color 150ms ease-out;
+}
+.view-link:hover { color: var(--ink); }
+.view-link[aria-current="page"] { color: var(--ink); }
+.view-link::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px;
+  background: var(--ink); transform: scaleX(0); transition: transform 200ms ease-out;
+}
+.view-link[aria-current="page"]::after { transform: scaleX(1); }
+.view-link:focus-visible { outline-offset: -4px; }
+
+/* ---------- market ---------- */
+.market { margin-top: 6px; }
+.market-head { align-items: center; }
+.market-title-wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.market-price { font-size: 22px; font-weight: 620; font-stretch: 108%; letter-spacing: -0.01em; }
+.market-chg { font-size: 13.5px; font-weight: 560; }
+.live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 560; color: var(--ink-3); align-self: center; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.live-live { color: var(--ink-2); }
+.live-live .live-dot { background: var(--gain); box-shadow: 0 0 0 3px rgb(63 203 136 / 0.14); }
+.live-reconnecting .live-dot, .live-connecting .live-dot { background: var(--caution); }
+.live-offline .live-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.seg button.has-pos { position: relative; }
+.pos-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--signal); margin-left: 6px; vertical-align: 0.15em; }
+.ind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.ind-pills { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.ind-pill {
+  font: inherit; font-size: 12.5px; font-weight: 560; color: var(--ink-3);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; border-radius: 999px;
+  background: none; border: 0; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer;
+  transition: color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out;
+}
+.ind-pill:hover { color: var(--ink); }
+.ind-pill:active { scale: 0.97; }
+.ind-pill[aria-pressed="true"] { color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-strong); background: rgb(255 255 255 / 0.03); }
+.ind-pill[aria-pressed="false"] svg { opacity: 0.35; }
+.ind-val { color: var(--ink); }
+.exit-rule { color: var(--ink-3); font-weight: 520; }
+.market-chart-wrap { position: relative; }
+.market-readout { padding-top: 6px; }
+.market-readout .readout-date { white-space: pre; }
+.market-pos { font-size: 12.5px; color: var(--ink-3); }
+.chart-market { height: clamp(320px, 56vh, 560px); width: 100%; }
+.market-veil {
+  position: absolute; inset: 40px 0 0 0; display: grid; place-items: center; align-content: center; gap: 10px;
+  color: var(--ink-3); font-size: 13.5px; pointer-events: none;
+}
+.market-error { pointer-events: auto; background: rgb(11 13 16 / 0.6); color: var(--ink-2); }
+
+@media (pointer: coarse) {
+  .ind-pill { min-height: 40px; }
+  .view-link { min-height: 44px; }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .split { grid-template-columns: minmax(0, 1fr); }
@@ -313,6 +373,13 @@ a:hover { color: var(--ink); }
   body { font-size: 15px; }
   .topbar-inner { min-height: 52px; }
   .sprint { display: none; }
+  .topbar-inner { flex-wrap: wrap; row-gap: 0; }
+  .views { order: 3; width: 100%; margin: 0 0 0 -10px; min-height: 40px; }
+  .market { margin-top: 0; }
+  .market-price { font-size: 19px; }
+  .chart-market { height: 340px; }
+  .market-readout .readout-date { font-size: 11.5px; white-space: normal; }
+  .ind-pill { padding: 0 9px; }
   .topbar-meta .btn { min-height: 40px; padding: 0 12px; }
   .banner { font-size: 12.5px; padding-top: 6px; padding-bottom: 7px; }
   .shell { padding-top: 16px; }

@@ -4,7 +4,7 @@ Read-only visual desk for a 3-month Coinbase crypto paper-trading sprint (29 Nov
 
 **Live app:** https://eyubjj.github.io/crypto-hq/
 
-It is a graph-first static PWA. The equity curve and a synchronized drawdown chart are the hero. Above them sit a KPI strip and QA gate badges. Below them are the H1–H4 spot vs nano comparison, open positions and the trade log. Design rules live in `design/`, and the written spec is [`SPEC.md`](SPEC.md).
+It is a graph-first static PWA. The equity curve and a synchronized drawdown chart are the hero. Above them sit a KPI strip and QA gate badges. Below them are the H1–H4 spot vs nano comparison, open positions and the trade log. A second view, **Market** (`#market`), shows live Coinbase Exchange candles for BTC, ETH, XRP and SOL (15m / 1h / 4h / 1D) with the bots' EMA 20/50/100 and Weekly EMA 20, plus the paper book's entry line and fills. It uses public endpoints only, with no key and no proxy. Design rules live in `design/`, and the written spec is [`SPEC.md`](SPEC.md).
 
 The locked v1 data contract under `schemas/v1/` (schema_version `1.0.0`) is copied verbatim from the private research repo `eyubjj/forex-desk` (`crypto/data/schema/v1/`). Don't edit those files except to sync a newly locked version from that source.
 
@@ -30,6 +30,7 @@ npm run guard        # secret + paper-only scan
 CRYPTO_HQ_PASSCODE=ci-test-passcode-not-for-prod CRYPTO_HQ_KDF_FILE=/tmp/kdf.json npm run build
 npx playwright install chromium
 CRYPTO_HQ_PASSCODE=ci-test-passcode-not-for-prod npm run e2e   # desktop 1440x900 + iPhone 390x844, screenshots in shots/
+# Market specs mock Coinbase; tests/e2e/market-live.spec.ts (@live) hits the real public API and is skipped when CI is set
 ```
 
 `npm run dev` serves the shell only. The data is always the encrypted `dist/data.json`, so run a build and `npm run preview` to see the full desk.

@@ -10,6 +10,10 @@ import { Hero } from './Hero.tsx';
 import { Hypotheses } from './Hypotheses.tsx';
 import { Positions } from './Positions.tsx';
 import { Trades } from './Trades.tsx';
+import { MarketView } from './MarketView.tsx';
+import { useHashView, type View } from '../lib/route.ts';
+
+const VIEWS: { id: View; label: string }[] = [{ id: 'overview', label: 'Overview' }, { id: 'market', label: 'Market' }];
 
 export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) {
   const { payload } = desk;
@@ -17,8 +21,14 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
   const [sel, setSel] = useState<Selection>(() => defaultSelection(status));
   const mainRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
+  const view = useHashView();
 
   useEffect(() => { enter(mainRef.current); }, []);
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) { firstView.current = false; return; }
+    window.scrollTo({ top: 0 });
+  }, [view]);
 
   const strategy = useMemo<EquityRow[]>(() => desk.series.get(seriesIdFor(sel.hypothesis, sel.venue)) ?? [], [desk, sel]);
   const mirrored = desk.series.get('BH_MIRRORED') ?? [];
@@ -41,6 +51,11 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
             <span className="wordmark">Crypto HQ</span>
             <span className="badge badge-paper" title="Paper only. No real orders.">Paper</span>
           </div>
+          <nav className="views" aria-label="Views" data-testid="view-switcher">
+            {VIEWS.map((v) => (
+              <a key={v.id} href={`#${v.id}`} className="view-link" aria-current={view === v.id ? 'page' : undefined} data-testid={`nav-${v.id}`}>{v.label}</a>
+            ))}
+          </nav>
           <div className="topbar-meta">
             <span className="sprint num" title={status.sprint.name}>
               {fmtDate(status.sprint.start_date, false)} – {fmtDate(status.sprint.end_date)}
@@ -58,41 +73,50 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
       </header>
 
       <main className="shell" ref={mainRef}>
-        <section className="kpi-section" aria-label="Desk snapshot">
-          <KpiStrip status={status} qa={qa} deskLabel={status.active_hypothesis ? `${status.active_hypothesis} · ${status.venue_mode === 'side_by_side' ? 'side by side' : VENUE_LABEL[status.venue_mode]}` : 'Desk summary'} />
-          <QaStrip qa={qa} />
-        </section>
-
-        <section className="hero" ref={heroRef} aria-labelledby="hero-title">
-          <Hero
-            sel={sel}
-            onSelect={setSel}
-            strategy={strategy}
-            mirrored={mirrored}
-            btc={btc}
-            startEquity={status.paper.starting_equity_usd}
-            venueMode={status.venue_mode}
-          />
-        </section>
-
-        <section className="block" aria-labelledby="hyp-title">
-          <Hypotheses file={hypotheses} sel={sel} onPick={pick} />
-        </section>
-
-        <div className="split">
-          <section className="block" aria-labelledby="pos-title">
-            <Positions file={positions} />
+        <div className="view" data-testid="view-overview" hidden={view !== 'overview'}>
+          <section className="kpi-section" aria-label="Desk snapshot">
+            <KpiStrip status={status} qa={qa} deskLabel={status.active_hypothesis ? `${status.active_hypothesis} · ${status.venue_mode === 'side_by_side' ? 'side by side' : VENUE_LABEL[status.venue_mode]}` : 'Desk summary'} />
+            <QaStrip qa={qa} />
           </section>
-          <section className="block" aria-labelledby="trades-title">
-            <Trades trades={desk.trades} sel={sel} />
+
+          <section className="hero" ref={heroRef} aria-labelledby="hero-title">
+            <Hero
+              sel={sel}
+              onSelect={setSel}
+              strategy={strategy}
+              mirrored={mirrored}
+              btc={btc}
+              startEquity={status.paper.starting_equity_usd}
+              venueMode={status.venue_mode}
+            />
           </section>
+
+          <section className="block" aria-labelledby="hyp-title">
+            <Hypotheses file={hypotheses} sel={sel} onPick={pick} />
+          </section>
+
+          <div className="split">
+            <section className="block" aria-labelledby="pos-title">
+              <Positions file={positions} />
+            </section>
+            <section className="block" aria-labelledby="trades-title">
+              <Trades trades={desk.trades} sel={sel} />
+            </section>
+          </div>
         </div>
+
+        {view === 'market' ? (
+          <section className="view market" data-testid="view-market" aria-labelledby="market-title">
+            <MarketView positions={positions} trades={desk.trades} />
+          </section>
+        ) : null}
 
         <footer className="foot">
           <p>Read-only paper research. No orders, no keys, not advice.</p>
           <p className="muted num">
             Data to {status.last_bar_date ? fmtDate(status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · schema {status.schema_version} ·{' '}
             Charts by <a href="https://www.tradingview.com/" rel="noreferrer noopener" target="_blank">TradingView Lightweight Charts</a>
+            {view === 'market' ? ' · market data from Coinbase Exchange public feed' : ''}
           </p>
         </footer>
       </main>
