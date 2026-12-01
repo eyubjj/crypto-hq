@@ -176,6 +176,8 @@ describe('reconnect backoff and hash routes', () => {
     expect(viewFromHash('#overview')).toBe('overview');
     expect(viewFromHash('#market')).toBe('market');
     expect(viewFromHash('#/Market')).toBe('market');
+    expect(viewFromHash('#swing')).toBe('swing');
+    expect(viewFromHash('#/Swing')).toBe('swing');
     expect(viewFromHash('#nope')).toBe('overview');
   });
 });

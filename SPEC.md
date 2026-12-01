@@ -15,7 +15,7 @@ A dark, minimal, graph-first, read-only HQ for the 3-month Coinbase crypto paper
 ## 2. Architecture
 
 - Vite + React 19 + TypeScript (`strict`, `noUncheckedIndexedAccess`).
-- Static PWA on GitHub Pages at `https://eyubjj.github.io/crypto-hq/`. Vite `base` is `/crypto-hq/`. It is a single page with no client router, so a refresh never 404s. The two views (Overview, Market; §8) use hash routes.
+- Static PWA on GitHub Pages at `https://eyubjj.github.io/crypto-hq/`. Vite `base` is `/crypto-hq/`. It is a single page with no client router, so a refresh never 404s. The three views (Overview, Market §8, Swing (stocks) §9) use hash routes.
 - Charts: TradingView Lightweight Charts v5 (canvas, crisp on HiDPI, touch scrubbing). Attribution goes in the footer instead of the in-chart logo.
 - Motion: the `motion` package. It runs only on first reveal (count-up, chart line) and in answer to toggles.
 - Font: Mona Sans (SIL OFL) is vendored as one variable woff2 and preloaded. Roles come from weight and width.
@@ -39,8 +39,10 @@ tests/e2e/               Playwright
 
 1. `vite build` produces the app shell in `dist/`. It contains no data.
 2. `scripts/ingest.ts` resolves the data source (§7), validates all six files (§3) and builds one plaintext payload in memory. It encrypts that payload (§5) and writes only the envelope to `dist/data.json`.
-3. `scripts/verify-envelope.ts` fails the build if `dist/data.json` is not an envelope or contains plaintext markers (`schema_version`, `starting_equity_usd`, the equity CSV header).
+3. `scripts/verify-envelope.ts` fails the build if `dist/data.json` is not an envelope or contains plaintext markers (`schema_version`, `starting_equity_usd`, the equity CSV header, and for the swing block `SWING_S4`, `BH_SPY`, `S4_GapAndBaseBreakout`, `E2_Fixed12R_NoBE`, `start_equity_usd`, `alpaca_paper` and both swing CSV headers).
 4. If no passcode is available, the build fails closed and writes no `data.json`.
+
+The optional swing (stocks) block is chosen by `CRYPTO_HQ_SWING_DATA_DIR` (§9.1) in the same step and rides in the same envelope.
 
 Hook for Gate 4: set `CRYPTO_HQ_DATA_DIR` to a directory holding the six files (for example a read-only checkout of `forex-desk/crypto/data`). `data-source.config.json` holds the default candidate list. The build never writes into that directory.
 
@@ -105,6 +107,8 @@ States: loading (skeleton shaped like the strip and chart, static under reduced 
 - Guard (`scripts/guard.ts`, unit test, CI step) fails on: the concatenated MT5 order-call identifier (anywhere, including docs), create-order calls in any spelling, Coinbase order/account/auth endpoints, `CB-ACCESS-*` auth headers, PEM private keys, JWTs, provider tokens, hardcoded key/secret assignments, and (on the PC) the production passcode itself. The verbatim contract copies under `docs/contract/` quote the endpoint names in their own guard rules, so they are exempt from those patterns only.
 
 ## 6. QA checkpoints
+
+- **Swing (stocks):** see §9.5.
 
 - **Unit (Vitest):** v1 schema validation of all four JSON fixtures; CSV column order, types and enums (plus negative cases); after-tax-drag math; encryption roundtrip and normalization (test passcode only); remember-key helpers (`tests/unit/remember.test.ts`): remember + import works when salt/iter match and stores only the base64 raw key and `{ salt, iter }`; empty storage returns null; mismatched salt or iter, corrupt or partial data return null and clear storage; a non-extractable key is never stored; Lock clears only `cryptohq_*` and leaves `deskbuddy_*` alone; stored values never contain the test passcode or plaintext fields; guard scan clean plus guard detection of injected samples; formatting (U+2212, signs).
 - **Playwright:** desktop 1440×900 and iPhone 390×844. Unlock always uses the synthetic test passcode; dist/ is built with it before e2e, and the passcode is never logged. Each test starts with Crypto HQ storage cleared. Checks after unlock: KPI strip, QA badges, equity and drawdown charts, the tax toggle changes the plotted series, H1–H4 comparison, positions, trades. Also zero console errors, zero page errors, and no horizontal overflow. Stay-unlocked checks: the Lock screen shows the fine print; a reload after unlock opens the dashboard with no `#passcode` and no Lock-screen flash; localStorage never contains the passcode or plaintext fields; Lock clears storage (but not `deskbuddy_*`) and a reload stays locked; a changed salt, a changed iter, wrong key bytes or an unreadable key fall back to the Lock screen without errors and clear storage. Screenshots go to `shots/` (gitignored). Traces, videos and failure screenshots are disabled so a typed passcode can't be captured.
@@ -175,3 +179,39 @@ No refetch and no re-decrypt: the overlays come from `positions.json` and `trade
 ### 8.5 Chart
 
 Lightweight Charts v5 candlestick series, dark theme, `autoSize` (crisp on HiDPI), touch pan and pinch zoom, no in-chart logo (attribution in the footer, which also credits the Coinbase Exchange public feed on this view). Times are UTC. The initial view shows the most recent ~150–200 bars (fewer on phones), and the full history stays scrollable.
+
+## 9. Swing (stocks) view
+
+A third top view, **Swing (stocks)** (`#swing`, `data-testid="nav-swing"`, view `view-swing`). It is a read-only display of the separate SWING stock paper book (S4 gap-and-base breakout with the E2 exit: fixed 12R target, no break-even stop, 1% risk per trade, at most 3 new entries a week, 20% notional cap, 100% gross cap) on the Alpaca **paper** account, benchmarked against SPY buy-and-hold. It has no controls beyond navigation, no keys, no proxy and no network calls of its own. Like Market, it mounts when shown, and switching never re-runs unlock or shows the Lock screen. The view change fades in with Motion (static under `prefers-reduced-motion`). While Swing is active, the topbar shows swing context instead of the crypto sprint range: "Alpaca paper · first run today at 1:45 PM PT" while the book is flat before its first run, otherwise "Alpaca paper · last bar {date} · next {date}". The crypto fixture banner is hidden on this view.
+
+### 9.1 Contract and ingest
+
+- Contract: `schemas/swing/v1/` (`status.schema.json`, `positions.schema.json`, `equity.columns.json`, `trades.columns.json`, `README.md`), copied verbatim from `eyubjj/forex-desk` commit `6f3c85e93ce225147d07e0c97cceca4d9e42b9b7` (`swing/data/schema/v1/`), schema_version `1.0.0`. It is independent of the crypto `schemas/v1/`: separate folder, separate Ajv 2020-12 instance (`scripts/lib/swing.ts`), separate types (`src/lib/swing.ts`). Nothing about swing is added to the crypto schemas or fixtures; the only shared change is the optional `payload.swing` field of the decrypted payload.
+- Validation: JSON with Ajv 2020-12 against the schema files as committed. CSVs against the column documents (exact header order, LF, types, enums; `integer` columns must be whole numbers; the optional trade `target` may be blank). `equity.csv` also needs unique `(date, series_id)` pairs and ascending dates per series.
+- `CRYPTO_HQ_SWING_DATA_DIR` = a directory holding the four HQ files (`status.json`, `equity.csv`, `positions.json`, `trades.csv`; on the box, forex-desk `swing/data/hq/`). Rules, applied by `scripts/ingest.ts`:
+  1. **Unset:** the honest empty starting book in `fixtures/swing/`, verbatim from the same forex-desk commit's `swing/data/hq/`: flat $100,000.00 on 2026-11-30 for `SWING_S4` and `BH_SPY`, no positions, header-only trades, 0 return, 0 trades. This is what `npm run build` and CI ship. It is the real pre-first-run book, not invented history.
+  2. **Set, but the directory is missing or holds none of the four files:** the crypto build still succeeds. `payload.swing` is omitted and the tab shows its empty state.
+  3. **Set, with some files present but the set partial, or any file invalid:** ingest fails closed (non-zero exit, no `data.json`). A half-feed is never published.
+  4. **Set, all four present and valid:** included as live (`payload.swing.source.kind = "live"`).
+- The swing block rides in the same AES-GCM envelope with the same passcode, KDF salt and iterations. Payload shape: `swing = { swing_version: 1, source: { kind: "live" | "starting_book", label }, status, positions, equity_csv, trades_csv }`. Envelopes built before this view have no `swing`. They still decrypt, and the tab shows "No swing book in this build yet." A malformed swing block in the browser is dropped (empty state) and never blocks the crypto desk.
+- Richer books (open rows, closed trades with R) live only in `tests/fixtures/swing-rich/` for unit tests and a Playwright route. They are never an ingest default.
+
+### 9.2 Figures
+
+- **Hero number:** `paper.equity_usd`, the swing ledger (start + realized + unrealized swing P&L). `paper.account_equity_usd` is the whole shared Alpaca PAPER account (it also moves with the separate INVEST book) and is never the headline. `book_equity_usd` is the sizing base and is not shown.
+- KPI strip (`swing-kpi`): ledger equity with P&L from `start_equity_usd`; return with pp vs SPY and SPY's own return; max drawdown with SPY's; open positions with the pending count; entries this week as `used of cap` (e.g. "0 of 3") and whether new entries are open; expectancy in R with win % and closed count. Nulls show an em-dash, never a made-up zero. `_pct` fields are percentage points.
+- Status strip: a health badge (Healthy / Warning / Blocked). Warning strings are never shown, because they can mention keys, tokens or authorization internals. It also shows "Alpaca paper · paper only", run mode (Paper run / Dry run), last bar and next session, and the source label when the starting book is shown.
+- R-multiples and open R use tabular numbers, an explicit sign with a real minus (U+2212), two decimals and an `R` suffix (`+3.85R`, `−0.98R`), coloured gain/loss. Stock prices use two decimals. Order IDs are not part of the contract and are never shown.
+
+### 9.3 Chart
+
+Lightweight Charts v5, in the same dark language as Overview with no in-chart logo: `SWING_S4` as a baseline series (fill above and below the start) against `BH_SPY` as a thin grey line, with a neutral rule at the start equity and a legend readout that follows the crosshair. A single session (the flat starting book) draws as one point on that rule with a calm ±2% scale, not a broken or empty chart.
+
+### 9.4 Flat state
+
+While nothing has traded (0 closed, 0 open, 0 pending, equity at start), a one-line note reads "First daily run is today at 1:45 PM PT. Figures update after that close." on `next_session` (Pacific date). Before that date it reads "First daily run is {date} at 1:45 PM PT…", and after it "No entries yet. Figures update after each daily run at 1:45 PM PT." Positions read "No open positions" and trades "No closed trades yet". A short book note always follows the chart: "S4 gap-and-base breakout paper book: 12R target, no break-even stop, 1% risk per trade, up to 3 new entries a week, starting at $100,000."
+
+### 9.5 Tests
+
+- Unit (`tests/unit/swing.test.ts`): the schema folder is separate from `schemas/v1` and those files stay unchanged; byte-for-byte match with the contract snapshot when it is present on the PC; the starting book and the test-only rich book validate; negative cases (bad column order, missing required field, additional property, bad enum, cap ≠ 3, non-integer qty, non-ascending dates); every `CRYPTO_HQ_SWING_DATA_DIR` rule; equity split into `SWING_S4` / `BH_SPY`; trade parsing; KPIs from the ledger rather than the account; flat detection; R formatting; notes and topbar text; ingest with the synthetic passcode only (starting book inside the envelope, partial dir fails closed, missing dir omits swing, verify-envelope catches a leaked `SWING_S4`).
+- Playwright (`tests/e2e/swing.spec.ts`, both projects, clock frozen): Overview → Market → Swing with hash routes and back/forward, other views hidden, no lock; the starting book's KPIs ($100,000.00, 0.00%, 0 of 3, no expectancy), one-point chart, empty tables, 1:45 PM PT note, zero console/page errors and no horizontal overflow; reload on `#swing` stays unlocked; a test-only envelope (dist's envelope re-encrypted with the synthetic passcode and the same salt, served by `page.route`) for the richer book and for an older envelope with no swing; reduced motion.

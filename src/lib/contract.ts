@@ -3,6 +3,8 @@
  * The JSON Schemas are the source of truth; tests validate data against those files directly.
  */
 
+import type { SwingPayload } from './swing.ts';
+
 export const SCHEMA_VERSION = '1.0.0' as const;
 
 export type HypothesisId = 'H1' | 'H2' | 'H3' | 'H4';
@@ -177,6 +179,8 @@ export interface DeskPayload {
   qa_gate: QaGateFile;
   equity_csv: string;
   trades_csv: string;
+  /** Optional swing (stocks) book, schemas/swing/v1. Not part of the crypto v1 contract; absent in older envelopes. */
+  swing?: SwingPayload;
 }
 
 export const HUMAN_NAMES: Record<HypothesisId, string> = {

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "swing/data/hq/trades.csv",
+  "column_order_locked": true,
+  "notes": "Closed swing trades only (open/pending ones are in positions.json). r_multiple is net of 5 bps/side costs.",
+  "columns": [
+    {"name": "ticker", "type": "string", "required": true},
+    {"name": "strategy", "type": "enum", "required": true, "values": ["S1", "S4"]},
+    {"name": "signal_date", "type": "date", "required": true},
+    {"name": "entry_date", "type": "date", "required": true},
+    {"name": "exit_date", "type": "date", "required": true},
+    {"name": "qty", "type": "integer", "required": true},
+    {"name": "entry", "type": "number", "required": true, "description": "Average fill price"},
+    {"name": "stop", "type": "number", "required": true, "description": "Initial structural stop"},
+    {"name": "target", "type": "number", "required": false, "description": "Take-profit (12R for S4)"},
+    {"name": "exit", "type": "number", "required": true},
+    {"name": "reason", "type": "enum", "required": true, "values": ["target", "stop", "be_stop", "unknown"]},
+    {"name": "r_multiple", "type": "number", "required": true},
+    {"name": "pnl_usd", "type": "number", "required": true}
+  ]
+}

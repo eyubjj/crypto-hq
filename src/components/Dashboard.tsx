@@ -3,7 +3,7 @@ import type { Desk } from '../data.ts';
 import { VENUE_LABEL, seriesIdFor, type EquityRow, type HypothesisId, type Venue } from '../lib/contract.ts';
 import { defaultSelection, type Selection } from '../lib/view.ts';
 import { daysBetween, fmtDate } from '../lib/format.ts';
-import { enter } from '../motion.ts';
+import { enter, viewIn } from '../motion.ts';
 import { KpiStrip } from './KpiStrip.tsx';
 import { QaStrip } from './QaStrip.tsx';
 import { Hero } from './Hero.tsx';
@@ -11,9 +11,15 @@ import { Hypotheses } from './Hypotheses.tsx';
 import { Positions } from './Positions.tsx';
 import { Trades } from './Trades.tsx';
 import { MarketView } from './MarketView.tsx';
+import { SwingView } from './SwingView.tsx';
+import { isFlatBook, pacificDate, swingTopbarMeta } from '../lib/swing.ts';
 import { useHashView, type View } from '../lib/route.ts';
 
-const VIEWS: { id: View; label: string }[] = [{ id: 'overview', label: 'Overview' }, { id: 'market', label: 'Market' }];
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'market', label: 'Market' },
+  { id: 'swing', label: 'Swing (stocks)' },
+];
 
 export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) {
   const { payload } = desk;
@@ -28,6 +34,7 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
   useEffect(() => {
     if (firstView.current) { firstView.current = false; return; }
     window.scrollTo({ top: 0 });
+    viewIn(mainRef.current?.querySelector<HTMLElement>(`[data-testid="view-${view}"]`) ?? null);
   }, [view]);
 
   const strategy = useMemo<EquityRow[]>(() => desk.series.get(seriesIdFor(sel.hypothesis, sel.venue)) ?? [], [desk, sel]);
@@ -37,6 +44,11 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
   const sprintDays = daysBetween(status.sprint.start_date, status.sprint.end_date) + 1;
   const today = new Date().toISOString().slice(0, 10);
   const day = Math.min(sprintDays, Math.max(0, daysBetween(status.sprint.start_date, today) + 1));
+
+  const sw = desk.swing;
+  const pacificToday = pacificDate();
+  const swingFlat = sw ? isFlatBook(sw.payload.status, sw.payload.positions.positions, sw.trades) : false;
+  const isSwing = view === 'swing';
 
   const pick = (hypothesis: HypothesisId, venue: Venue) => {
     setSel({ hypothesis, venue });
@@ -57,17 +69,21 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
             ))}
           </nav>
           <div className="topbar-meta">
-            <span className="sprint num" title={status.sprint.name}>
-              {fmtDate(status.sprint.start_date, false)} – {fmtDate(status.sprint.end_date)}
-              <span className="muted">{day > 0 ? ` · day ${day} of ${sprintDays}` : ` · starts in ${-day + 1} days`}</span>
-            </span>
+            {isSwing ? (
+              <span className="sprint num" data-testid="topbar-swing-meta">{swingTopbarMeta(sw?.payload.status ?? null, swingFlat, pacificToday)}</span>
+            ) : (
+              <span className="sprint num" title={status.sprint.name} data-testid="topbar-sprint">
+                {fmtDate(status.sprint.start_date, false)} – {fmtDate(status.sprint.end_date)}
+                <span className="muted">{day > 0 ? ` · day ${day} of ${sprintDays}` : ` · starts in ${-day + 1} days`}</span>
+              </span>
+            )}
             <button type="button" className="btn btn-quiet" onClick={onLock} aria-label="Lock Crypto HQ">
               <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
               <span>Lock</span>
             </button>
           </div>
         </div>
-        {source.kind === 'fixture' ? (
+        {source.kind === 'fixture' && !isSwing ? (
           <div className="banner" role="note" data-testid="fixture-banner"><span className="banner-dot" aria-hidden="true" />{source.label}</div>
         ) : null}
       </header>
@@ -111,10 +127,18 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
           </section>
         ) : null}
 
+        {isSwing ? (
+          <div className="view swing" data-testid="view-swing">
+            <SwingView swing={sw} today={pacificToday} />
+          </div>
+        ) : null}
+
         <footer className="foot">
           <p>Read-only paper research. No orders, no keys, not advice.</p>
           <p className="muted num">
-            Data to {status.last_bar_date ? fmtDate(status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · schema {status.schema_version} ·{' '}
+            {isSwing
+              ? <>Swing data to {sw ? fmtDate(sw.payload.status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · swing schema {sw?.payload.status.schema_version ?? 'n/a'} ·{' '}</>
+              : <>Data to {status.last_bar_date ? fmtDate(status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · schema {status.schema_version} ·{' '}</>}
             Charts by <a href="https://www.tradingview.com/" rel="noreferrer noopener" target="_blank">TradingView Lightweight Charts</a>
             {view === 'market' ? ' · market data from Coinbase Exchange public feed' : ''}
           </p>

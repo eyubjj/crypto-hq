@@ -6,7 +6,7 @@
 
 export interface ColumnSpec {
   name: string;
-  type: 'date' | 'datetime' | 'enum' | 'number' | 'string';
+  type: 'date' | 'datetime' | 'enum' | 'number' | 'integer' | 'string';
   required: boolean;
   values?: string[];
   description?: string;
@@ -100,6 +100,7 @@ export function validateCsv(text: string, doc: ColumnsDoc, maxErrors = 25): CsvR
         case 'date': if (!isIsoDate(v)) push(`line ${line}: ${col.name} "${v}" is not YYYY-MM-DD`); break;
         case 'datetime': if (!isIsoTimestampZ(v)) push(`line ${line}: ${col.name} "${v}" is not ISO-8601 ending in Z`); break;
         case 'number': if (!isCsvNumber(v)) push(`line ${line}: ${col.name} "${v}" is not a plain number`); break;
+        case 'integer': if (!/^-?[0-9]+$/.test(v)) push(`line ${line}: ${col.name} "${v}" is not an integer`); break;
         case 'enum': if (!(col.values ?? []).includes(v)) push(`line ${line}: ${col.name} "${v}" not in [${(col.values ?? []).join(', ')}]`); break;
         case 'string': break;
       }
@@ -133,7 +134,7 @@ export function validateEquitySemantics(rows: Record<string, string>[], maxError
 
 /** Convert validated string records to typed rows (number columns become numbers). */
 export function typeRows<T>(rows: Record<string, string>[], doc: ColumnsDoc): T[] {
-  const numeric = doc.columns.filter((c) => c.type === 'number').map((c) => c.name);
+  const numeric = doc.columns.filter((c) => c.type === 'number' || c.type === 'integer').map((c) => c.name);
   return rows.map((r) => {
     const o: Record<string, string | number> = { ...r };
     for (const k of numeric) o[k] = Number(r[k]);

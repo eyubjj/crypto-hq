@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "swing/data/hq/equity.csv",
+  "column_order_locked": true,
+  "notes": "_pct columns are percentage points (-15.0 = -15%). Dates are US cash-session dates YYYY-MM-DD (last complete close). Long format: one row per date per series_id. BH_SPY is SPY close scaled to the swing book's first equity value.",
+  "columns": [
+    {"name": "date", "type": "date", "required": true},
+    {"name": "series_id", "type": "enum", "required": true, "values": ["SWING_S4", "BH_SPY"]},
+    {"name": "equity_usd", "type": "number", "required": true, "description": "SWING_S4: ledger equity (start + realized + unrealized swing P&L)"},
+    {"name": "cum_return_pct", "type": "number", "required": true, "description": "From the first row"},
+    {"name": "drawdown_pct", "type": "number", "required": true, "description": "From high-water mark; negative or zero"}
+  ]
+}

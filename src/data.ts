@@ -5,11 +5,16 @@ import type { DeskPayload, EquityRow, TradeRow } from './lib/contract.ts';
 import { typeRows, validateCsv, type ColumnsDoc } from './lib/csv.ts';
 import { decryptWithKey, deriveKey, isEnvelope, type Envelope } from './lib/envelope.ts';
 import { groupSeries, type SeriesMap } from './lib/view.ts';
+import { parseSwing, type SwingDesk } from './lib/swing.ts';
+
+export type { SwingDesk };
 
 export interface Desk {
   payload: DeskPayload;
   series: SeriesMap;
   trades: TradeRow[];
+  /** Swing (stocks) book, or null when the envelope has none (older builds) or it failed validation. */
+  swing: SwingDesk | null;
 }
 
 export class EnvelopeError extends Error {
@@ -50,5 +55,6 @@ export function parsePayload(payload: DeskPayload): Desk {
   const equityRows = typeRows<EquityRow>(eq.rows, equityCols as ColumnsDoc);
   const trades = typeRows<TradeRow>(tr.rows, tradesCols as ColumnsDoc)
     .sort((a, b) => (a.ts_utc === b.ts_utc ? b.trade_id.localeCompare(a.trade_id) : b.ts_utc.localeCompare(a.ts_utc)));
-  return { payload, series: groupSeries(equityRows), trades };
+  return { payload, series: groupSeries(equityRows), trades, swing: parseSwing(payload.swing) };
 }
+

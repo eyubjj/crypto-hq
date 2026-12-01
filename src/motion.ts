@@ -43,6 +43,12 @@ export function enter(el: HTMLElement | null, delay = 0) {
   animate(el, { opacity: [0, 1], transform: ['scale(0.97)', 'scale(1)'] }, { duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] });
 }
 
+/** View switch: short fade + 6px rise. Static under reduced motion. */
+export function viewIn(el: HTMLElement | null) {
+  if (!el || prefersReducedMotion()) return;
+  animate(el, { opacity: [0, 1], transform: ['translateY(6px)', 'translateY(0px)'] }, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
+}
+
 /** Short cross-fade answering a toggle. */
 export function pulseIn(el: HTMLElement | null) {
   if (!el || prefersReducedMotion()) return;

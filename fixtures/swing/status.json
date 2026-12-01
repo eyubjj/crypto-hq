@@ -1,0 +1,52 @@
+{
+ "schema_version": "1.0.0",
+ "generated_at": "2026-11-30T21:47:55Z",
+ "book": {
+  "name": "SWING",
+  "strategy": "S4_GapAndBaseBreakout",
+  "exit": "E2_Fixed12R_NoBE",
+  "venue": "alpaca_paper",
+  "benchmark": "SPY",
+  "mode": "paper_only",
+  "risk_per_trade_pct": 1.0,
+  "max_new_per_week": 3,
+  "notional_cap_pct": 20.0,
+  "gross_cap_pct": 100.0
+ },
+ "run_mode": "commit-paper",
+ "authorized": true,
+ "last_bar_date": "2026-11-30",
+ "next_session": "2026-12-01",
+ "paper": {
+  "start_equity_usd": 100000.0,
+  "equity_usd": 100000.0,
+  "account_equity_usd": 100000.0,
+  "book_equity_usd": 100000.0,
+  "cash_usd": 100000.0,
+  "return_pct": 0.0,
+  "max_drawdown_pct": 0.0,
+  "open_positions": 0,
+  "pending_entries": 0,
+  "closed_trades": 0,
+  "expectancy_r": null,
+  "win_pct": null
+ },
+ "benchmark": {
+  "symbol": "SPY",
+  "return_pct": 0.0,
+  "max_drawdown_pct": 0.0
+ },
+ "entries": {
+  "week": "2026-W49",
+  "used": 0,
+  "cap": 3,
+  "new_entries_allowed": true,
+  "candidates": 0,
+  "planned": 0,
+  "submitted": 0
+ },
+ "health": {
+  "status": "ok",
+  "warnings": []
+ }
+}

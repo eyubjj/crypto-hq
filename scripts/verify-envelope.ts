@@ -5,8 +5,16 @@ import { isEnvelope } from '../src/lib/envelope.ts';
 import { REPO_ROOT } from './lib/validate.ts';
 
 const DIST = process.env.CRYPTO_HQ_OUT_DIR || join(REPO_ROOT, 'dist');
-const PLAINTEXT_MARKERS = ['schema_version', 'starting_equity_usd', 'date,series_id,venue,equity_usd', 'trade_id,ts_utc', 'kill_switch_reason', 'BH_MIRRORED'];
-const SHELL_MARKERS = ['date,series_id,venue,equity_usd', 'trade_id,ts_utc', '"starting_equity_usd":', '"current_equity_usd":'];
+const PLAINTEXT_MARKERS = [
+  'schema_version', 'starting_equity_usd', 'date,series_id,venue,equity_usd', 'trade_id,ts_utc', 'kill_switch_reason', 'BH_MIRRORED',
+  // swing (stocks) block
+  'SWING_S4', 'BH_SPY', 'S4_GapAndBaseBreakout', 'E2_Fixed12R_NoBE', 'start_equity_usd', 'alpaca_paper',
+  'date,series_id,equity_usd', 'ticker,strategy,signal_date',
+];
+const SHELL_MARKERS = [
+  'date,series_id,venue,equity_usd', 'trade_id,ts_utc', '"starting_equity_usd":', '"current_equity_usd":',
+  'date,series_id,equity_usd,cum_return_pct', 'ticker,strategy,signal_date,entry_date', '"start_equity_usd":', '"account_equity_usd":',
+];
 
 function fail(m: string): never {
   console.error(`verify-envelope: ${m}`);

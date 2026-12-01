@@ -1,0 +1,55 @@
+{
+ "schema_version": "1.0.0",
+ "generated_at": "2026-12-29T21:47:55Z",
+ "as_of": "2026-12-29",
+ "positions": [
+  {
+   "ticker": "NVDA",
+   "strategy": "S4",
+   "status": "open",
+   "qty": 62,
+   "signal_date": "2026-12-14",
+   "entry_date": "2026-12-15",
+   "entry": 148.2,
+   "stop": 132.1,
+   "init_stop": 132.1,
+   "target": 341.4,
+   "r_dist": 16.1,
+   "last_close": 161.73,
+   "market_value": 10027.26,
+   "open_r": 0.8404
+  },
+  {
+   "ticker": "BRK.B",
+   "strategy": "S4",
+   "status": "open",
+   "qty": 40,
+   "signal_date": "2026-12-21",
+   "entry_date": "2026-12-22",
+   "entry": 512.4,
+   "stop": 487.0,
+   "init_stop": 487.0,
+   "target": 817.2,
+   "r_dist": 25.4,
+   "last_close": 503.1,
+   "market_value": 20124.0,
+   "open_r": -0.3661
+  },
+  {
+   "ticker": "CELH",
+   "strategy": "S4",
+   "status": "pending",
+   "qty": 210,
+   "signal_date": "2026-12-29",
+   "entry_date": null,
+   "entry": null,
+   "stop": 41.35,
+   "init_stop": 41.35,
+   "target": null,
+   "r_dist": null,
+   "last_close": 45.92,
+   "market_value": null,
+   "open_r": null
+  }
+ ]
+}

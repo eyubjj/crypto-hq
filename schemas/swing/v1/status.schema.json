@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eyubjj/forex-desk/swing/data/schema/v1/status.schema.json",
+  "title": "swing HQ status.json v1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "book", "run_mode", "authorized", "last_bar_date", "next_session",
+               "paper", "benchmark", "entries", "health"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "generated_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "strategy", "exit", "venue", "benchmark", "mode", "risk_per_trade_pct", "max_new_per_week",
+                   "notional_cap_pct", "gross_cap_pct"],
+      "properties": {
+        "name": {"const": "SWING"},
+        "strategy": {"enum": ["S4_GapAndBaseBreakout"]},
+        "exit": {"enum": ["E2_Fixed12R_NoBE"]},
+        "venue": {"const": "alpaca_paper"},
+        "benchmark": {"const": "SPY"},
+        "mode": {"const": "paper_only"},
+        "risk_per_trade_pct": {"type": "number"},
+        "max_new_per_week": {"type": "integer"},
+        "notional_cap_pct": {"type": "number"},
+        "gross_cap_pct": {"type": "number"}
+      }
+    },
+    "run_mode": {"enum": ["dry-run", "commit-paper"]},
+    "authorized": {"type": "boolean"},
+    "last_bar_date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "next_session": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_equity_usd", "equity_usd", "account_equity_usd", "book_equity_usd", "cash_usd", "return_pct",
+                   "max_drawdown_pct", "open_positions", "pending_entries", "closed_trades", "expectancy_r", "win_pct"],
+      "properties": {
+        "start_equity_usd": {"type": ["number", "null"], "description": "Swing ledger start (book equity at first run)"},
+        "equity_usd": {"type": ["number", "null"], "description": "Ledger: start + realized + unrealized swing P&L"},
+        "account_equity_usd": {"type": ["number", "null"], "description": "Whole shared Alpaca PAPER account"},
+        "book_equity_usd": {"type": ["number", "null"], "description": "Sizing base: account equity - non-swing MV"},
+        "cash_usd": {"type": ["number", "null"]},
+        "return_pct": {"type": "number"},
+        "max_drawdown_pct": {"type": "number", "maximum": 0},
+        "open_positions": {"type": "integer", "minimum": 0},
+        "pending_entries": {"type": "integer", "minimum": 0},
+        "closed_trades": {"type": "integer", "minimum": 0},
+        "expectancy_r": {"type": ["number", "null"]},
+        "win_pct": {"type": ["number", "null"]}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "return_pct", "max_drawdown_pct"],
+      "properties": {
+        "symbol": {"const": "SPY"},
+        "return_pct": {"type": "number"},
+        "max_drawdown_pct": {"type": "number", "maximum": 0}
+      }
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["week", "used", "cap", "new_entries_allowed", "candidates", "planned", "submitted"],
+      "properties": {
+        "week": {"type": "string", "pattern": "^[0-9]{4}-W[0-9]{2}$"},
+        "used": {"type": "integer", "minimum": 0},
+        "cap": {"const": 3},
+        "new_entries_allowed": {"type": "boolean"},
+        "candidates": {"type": "integer", "minimum": 0},
+        "planned": {"type": "integer", "minimum": 0},
+        "submitted": {"type": "integer", "minimum": 0}
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "warnings"],
+      "properties": {
+        "status": {"enum": ["ok", "warn", "blocked"]},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

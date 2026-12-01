@@ -1,13 +1,14 @@
-/** Hash routes for the two dashboard views. Default (no or unknown hash) is Overview. */
+/** Hash routes for the three dashboard views. Default (no or unknown hash) is Overview. */
 import { useEffect, useState } from 'react';
 
-export type View = 'overview' | 'market';
+export type View = 'overview' | 'market' | 'swing';
 
 export function viewFromHash(hash: string): View {
-  return hash.replace(/^#\/?/, '').toLowerCase() === 'market' ? 'market' : 'overview';
+  const h = hash.replace(/^#\/?/, '').toLowerCase();
+  return h === 'market' || h === 'swing' ? h : 'overview';
 }
 
-/** Current view, following browser back/forward. Links use plain `#overview` / `#market` hrefs. */
+/** Current view, following browser back/forward. Links use plain `#overview` / `#market` / `#swing` hrefs. */
 export function useHashView(): View {
   const [view, setView] = useState<View>(() => viewFromHash(window.location.hash));
   useEffect(() => {

@@ -22,13 +22,13 @@ interface Props {
   killPct: number;
 }
 
-function toIso(t: Time): string {
+export function toIso(t: Time): string {
   if (typeof t === 'string') return t;
   if (typeof t === 'number') return new Date(t * 1000).toISOString().slice(0, 10);
   return `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}`;
 }
 
-const baseOptions = (showTime: boolean): DeepPartial<ChartOptions> => ({
+export const baseOptions = (showTime: boolean): DeepPartial<ChartOptions> => ({
   autoSize: true,
   layout: {
     background: { color: 'transparent' },
@@ -51,7 +51,7 @@ const baseOptions = (showTime: boolean): DeepPartial<ChartOptions> => ({
   localization: { locale: 'en-US', timeFormatter: (t: Time) => fmtDate(toIso(t)) },
 });
 
-const usdFmt = { type: 'custom' as const, minMove: 0.01, formatter: (p: number) => fmtUsd(p, { cents: false }) };
+export const usdFmt = { type: 'custom' as const, minMove: 0.01, formatter: (p: number) => fmtUsd(p, { cents: false }) };
 const pctFmt = { type: 'custom' as const, minMove: 0.01, formatter: (p: number) => fmtPct(p, { digits: 0 }) };
 
 export function EquityCharts({ strategy, mirrored, btc, afterTax, range, strategyLabel, startEquity, killPct }: Props) {
