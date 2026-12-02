@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eyubjj/forex-desk/crypto/data/learn/schema/v1/positions.schema.json",
+  "title": "crypto learn sleeve positions.json learn-1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "as_of_bar_date",
+    "role",
+    "venue",
+    "cash_usd",
+    "equity_usd",
+    "gross_exposure_usd",
+    "gross_exposure_x",
+    "net_exposure_x",
+    "starting_equity_usd",
+    "positions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "learn-1.0.0"
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "as_of_bar_date": {
+      "type": "string"
+    },
+    "role": {
+      "const": "learning"
+    },
+    "venue": {
+      "const": "coinbase_public_sim"
+    },
+    "cash_usd": {
+      "type": "number"
+    },
+    "equity_usd": {
+      "type": "number"
+    },
+    "gross_exposure_usd": {
+      "type": "number"
+    },
+    "gross_exposure_x": {
+      "type": "number"
+    },
+    "net_exposure_x": {
+      "type": "number"
+    },
+    "starting_equity_usd": {
+      "type": "number"
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trade_id",
+          "asset",
+          "instrument",
+          "venue",
+          "side",
+          "status",
+          "setup",
+          "qty",
+          "qty_unit",
+          "avg_cost_usd",
+          "entry_usd",
+          "mark_usd",
+          "notional_usd",
+          "weight",
+          "unrealized_pnl_usd",
+          "unrealized_r",
+          "leverage",
+          "stop_usd",
+          "target_usd",
+          "target_r",
+          "risk_usd",
+          "risk_pct",
+          "r_dist_usd",
+          "opened_at"
+        ],
+        "properties": {
+          "trade_id": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "venue": {
+            "const": "coinbase_public_sim"
+          },
+          "side": {
+            "enum": [
+              "long"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed"
+            ]
+          },
+          "setup": {
+            "enum": [
+              "higher_low_pullback",
+              "range_breakout",
+              "support_reclaim"
+            ]
+          },
+          "qty": {
+            "type": "number"
+          },
+          "qty_unit": {
+            "enum": [
+              "coin"
+            ]
+          },
+          "avg_cost_usd": {
+            "type": "number"
+          },
+          "entry_usd": {
+            "type": "number"
+          },
+          "mark_usd": {
+            "type": "number"
+          },
+          "notional_usd": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          },
+          "unrealized_pnl_usd": {
+            "type": "number"
+          },
+          "unrealized_r": {
+            "type": "number"
+          },
+          "leverage": {
+            "type": "number"
+          },
+          "stop_usd": {
+            "type": "number"
+          },
+          "target_usd": {
+            "type": "number"
+          },
+          "target_r": {
+            "type": "number"
+          },
+          "risk_usd": {
+            "type": "number"
+          },
+          "risk_pct": {
+            "type": "number"
+          },
+          "r_dist_usd": {
+            "type": "number"
+          },
+          "time_stop": {
+            "type": "string"
+          },
+          "time_stop_bars": {
+            "type": "integer"
+          },
+          "time_stop_timeframe": {
+            "type": "string"
+          },
+          "opened_at": {
+            "type": "string"
+          },
+          "signal_bar": {
+            "type": "string"
+          },
+          "signal_bar_timeframe": {
+            "type": "string"
+          },
+          "last_closed_daily": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

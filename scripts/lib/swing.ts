@@ -5,13 +5,17 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import type { ErrorObject, ValidateFunction } from 'ajv';
-import { validateCsv, type ColumnsDoc } from '../../src/lib/csv.ts';
+import type { ValidateFunction } from 'ajv';
+import { validateCsv, validateCsvByName, type ColumnsDoc } from '../../src/lib/csv.ts';
+import { columnsDocIn, fmtAjv, jsonValidator, schemaDirFrom } from './feed-schema.ts';
 import { SWING_FILES, validateSwingEquitySemantics, type SwingPayload, type SwingPositionsFile, type SwingStatusFile } from '../../src/lib/swing.ts';
 import { REPO_ROOT, readJson, type DirReport, type FileReport } from './validate.ts';
 
+/** Committed verbatim copy (never edited here). */
 export const SWING_SCHEMA_DIR = join(REPO_ROOT, 'schemas', 'swing', 'v1');
+/** Optional override: point validation at Trader's current swing schema folder (same four file names). */
+export const SWING_SCHEMA_ENV = 'CRYPTO_HQ_SWING_SCHEMA_DIR';
+export const swingSchemaDir = (env: NodeJS.ProcessEnv = process.env) => schemaDirFrom(SWING_SCHEMA_ENV, SWING_SCHEMA_DIR, env);
 /** Honest empty starting book (flat $100,000, no positions, no trades), verbatim from the swing HQ snapshot. */
 export const SWING_FALLBACK_DIR = join(REPO_ROOT, 'fixtures', 'swing');
 export const SWING_ENV = 'CRYPTO_HQ_SWING_DATA_DIR';
@@ -19,27 +23,17 @@ export const SWING_ENV = 'CRYPTO_HQ_SWING_DATA_DIR';
 export const SWING_JSON_FILES = { 'status.json': 'status.schema.json', 'positions.json': 'positions.schema.json' } as const;
 export const SWING_CSV_FILES = { 'equity.csv': 'equity.columns.json', 'trades.csv': 'trades.columns.json' } as const;
 
-let ajv: InstanceType<typeof Ajv2020> | null = null;
-const compiled = new Map<string, ValidateFunction>();
-
 export function swingSchemaValidator(schemaFile: string): ValidateFunction {
-  const hit = compiled.get(schemaFile);
-  if (hit) return hit;
-  ajv ??= new Ajv2020({ allErrors: true, strict: true, strictTypes: false });
-  const fn = ajv.compile(readJson(join(SWING_SCHEMA_DIR, schemaFile)) as object);
-  compiled.set(schemaFile, fn);
-  return fn;
+  return jsonValidator(swingSchemaDir(), schemaFile);
 }
 
 export function swingColumnsDoc(file: string): ColumnsDoc {
-  return readJson<ColumnsDoc>(join(SWING_SCHEMA_DIR, file));
+  return columnsDocIn(swingSchemaDir(), file);
 }
 
-const fmtAjv = (errors: ErrorObject[] | null | undefined) =>
-  (errors ?? []).slice(0, 20).map((e) => `${e.instancePath || '/'} ${e.message ?? ''}`.trim());
-
 export function validateSwingCsv(file: keyof typeof SWING_CSV_FILES, text: string): string[] {
-  const res = validateCsv(text, swingColumnsDoc(SWING_CSV_FILES[file]));
+  const doc = swingColumnsDoc(SWING_CSV_FILES[file]);
+  const res = doc.column_order_locked === false ? validateCsvByName(text, doc) : validateCsv(text, doc);
   const errors = [...res.errors];
   if (res.ok && file === 'equity.csv') errors.push(...validateSwingEquitySemantics(res.rows));
   return errors;

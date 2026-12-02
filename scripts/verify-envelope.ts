@@ -10,10 +10,15 @@ const PLAINTEXT_MARKERS = [
   // swing (stocks) block
   'SWING_S4', 'BH_SPY', 'S4_GapAndBaseBreakout', 'E2_Fixed12R_NoBE', 'start_equity_usd', 'alpaca_paper',
   'date,series_id,equity_usd', 'ticker,strategy,signal_date',
+  // learn (simulated paper crypto sleeve) block
+  'learn-1.0.0', 'coinbase_public_sim', 'higher_low_pullback', 'range_breakout', 'support_reclaim', 'learn_version', 'unrealized_pnl_usd', 'kill_switch',
+  'date,series_id,venue,equity_usd,cash_usd,holdings_usd', 'trade_id,ts_utc,bar_date,role,venue,instrument',
 ];
 const SHELL_MARKERS = [
   'date,series_id,venue,equity_usd', 'trade_id,ts_utc', '"starting_equity_usd":', '"current_equity_usd":',
   'date,series_id,equity_usd,cum_return_pct', 'ticker,strategy,signal_date,entry_date', '"start_equity_usd":', '"account_equity_usd":',
+  '"learn_version":', '"unrealized_pnl_usd":', '"kill_switch":',
+  'date,series_id,venue,equity_usd,cash_usd,holdings_usd', 'trade_id,ts_utc,bar_date,role,venue,instrument',
 ];
 
 function fail(m: string): never {

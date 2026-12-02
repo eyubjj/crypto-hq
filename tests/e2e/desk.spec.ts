@@ -49,7 +49,7 @@ function watchErrors(page: Page) {
 }
 
 async function unlock(page: Page) {
-  await page.goto('./');
+  await page.goto('./#overview');
   const input = page.locator('#passcode');
   await expect(input).toBeVisible();
   try {
@@ -74,7 +74,7 @@ async function noHorizontalOverflow(page: Page) {
 
 test('wrong passcode is rejected without unlocking', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('./');
+  await page.goto('./#overview');
   await page.locator('#passcode').fill('definitely-not-the-passcode');
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.locator('#lock-error')).toHaveText(/didn.t unlock/, { timeout: 30_000 });

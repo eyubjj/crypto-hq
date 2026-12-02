@@ -1,0 +1,44 @@
+{
+  "schema_version": "learn-1.0.0",
+  "generated_at": "2026-12-02T05:23:43Z",
+  "role": "learning",
+  "venue": "coinbase_public_sim",
+  "mode": "paper_only",
+  "starting_equity_usd": 5000.0,
+  "paper": {
+    "starting_equity_usd": 5000.0,
+    "current_equity_usd": 4980.6,
+    "cash_usd": 2938.27,
+    "holdings_usd": 2042.33,
+    "unrealized_pnl_usd": 0.0,
+    "realized_pnl_usd": 0.0,
+    "return_pct": -0.39,
+    "max_drawdown_pct": -0.39,
+    "open_positions": 2,
+    "max_open": 8,
+    "gross_exposure_usd": 2042.33,
+    "gross_exposure_x": 0.410057,
+    "kill_switch": "active",
+    "kill_switch_reason": null
+  },
+  "risk": {
+    "risk_pct_per_trade": 0.01,
+    "risk_pct_band": [
+      0.005,
+      0.01
+    ],
+    "gross_cap": 1.0,
+    "max_open": 8,
+    "cost_per_side": 0.0095,
+    "cost_note": "Locked crypto/SPEC.md \u00a74.1 spot Intro taker 0.90% + 5 bps slippage = 0.95%/side. Simulated only; no Coinbase orders."
+  },
+  "last_bar": {
+    "timeframe": "FOUR_HOUR",
+    "start": "2026-12-02T00:00:00Z",
+    "closed": true,
+    "last_closed_daily": "2026-12-01"
+  },
+  "last_bar_date": "2026-12-01",
+  "health": "ok",
+  "note": "Simulated paper learning sleeve. Public Coinbase candles and marks only. No keys, no authenticated requests, no real orders. Seeded 2026-12-01 PT from the box so Crypto HQ can show open learning positions before J20261202-0515-01 lands. The PC job must ADOPT this schema and these open trades rather than overwrite them."
+}

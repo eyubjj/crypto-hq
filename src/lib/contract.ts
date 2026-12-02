@@ -4,6 +4,7 @@
  */
 
 import type { SwingPayload } from './swing.ts';
+import type { LearnPayload } from './learn.ts';
 
 export const SCHEMA_VERSION = '1.0.0' as const;
 
@@ -181,6 +182,8 @@ export interface DeskPayload {
   trades_csv: string;
   /** Optional swing (stocks) book, schemas/swing/v1. Not part of the crypto v1 contract; absent in older envelopes. */
   swing?: SwingPayload;
+  /** Optional simulated paper crypto learning sleeve, schemas/learn/v1 (learn-1.0.0). Absent until the feed is configured. */
+  learn?: LearnPayload;
 }
 
 export const HUMAN_NAMES: Record<HypothesisId, string> = {

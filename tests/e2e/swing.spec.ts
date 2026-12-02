@@ -71,7 +71,7 @@ async function serveEnvelope(page: Page, body: string) {
 test('view switcher: Overview -> Market -> Swing with hash routes, back/forward, no lock flash', async ({ page }) => {
   const errors = watchErrors(page);
   await mockCoinbase(page);
-  await unlock(page);
+  await unlock(page, './#overview');
   const overview = page.getByTestId('view-overview');
   const market = page.getByTestId('view-market');
   const swing = view(page);

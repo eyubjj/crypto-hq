@@ -1,0 +1,156 @@
+{
+  "schema_version": "learn-1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "crypto/data/learn/trades.csv",
+  "column_order_locked": true,
+  "notes": "One row per fill. Open entries have status=open and realized_pnl_usd=0. R-multiples are vs the structural stop at entry. venue=coinbase_public_sim, role=learning. Never H2/H6.",
+  "columns": [
+    {
+      "name": "trade_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "ts_utc",
+      "type": "datetime",
+      "required": true
+    },
+    {
+      "name": "bar_date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "role",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "learning"
+      ]
+    },
+    {
+      "name": "venue",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "coinbase_public_sim"
+      ]
+    },
+    {
+      "name": "instrument",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "side",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "buy",
+        "sell"
+      ]
+    },
+    {
+      "name": "setup",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "higher_low_pullback",
+        "range_breakout",
+        "support_reclaim"
+      ]
+    },
+    {
+      "name": "qty",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "qty_unit",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "coin"
+      ]
+    },
+    {
+      "name": "price_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "notional_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "fee_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "slippage_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "total_cost_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "stop_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "target_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "risk_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "target_r",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "realized_pnl_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "realized_r",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "status",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "open",
+        "closed"
+      ]
+    },
+    {
+      "name": "reason",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "signal_entry",
+        "signal_exit",
+        "time_stop",
+        "stop_hit",
+        "target_hit"
+      ]
+    }
+  ]
+}

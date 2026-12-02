@@ -12,7 +12,7 @@ const dayStart = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 1000;
 const chart = (page: Page) => page.getByTestId('market-chart');
 
 async function openMarket(page: Page, mock: MarketMock) {
-  await unlock(page);
+  await unlock(page, './#overview');
   await expect(page.getByTestId('kpi-strip')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('nav-market').click();
   await expect(page.getByTestId('view-market')).toBeVisible();
@@ -23,7 +23,7 @@ async function openMarket(page: Page, mock: MarketMock) {
 test('view switcher: Overview <-> Market with hash routes, back/forward, no lock flash', async ({ page }) => {
   const errors = watchErrors(page);
   const mock = await mockCoinbase(page);
-  await unlock(page);
+  await unlock(page, './#overview');
   const overview = page.getByTestId('view-overview');
   const market = page.getByTestId('view-market');
 
@@ -223,7 +223,7 @@ test('indicator pills toggle their readouts', async ({ page }) => {
 test('REST failure shows a calm one-line state and Overview keeps working', async ({ page }) => {
   const errors = watchErrors(page);
   await mockCoinbase(page, { fail: true });
-  await unlock(page);
+  await unlock(page, './#overview');
   await page.getByTestId('nav-market').click();
   await expect(page.getByTestId('market-error')).toContainText('Couldn’t load market data');
   await page.getByTestId('nav-overview').click();

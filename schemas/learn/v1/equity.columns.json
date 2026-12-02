@@ -1,0 +1,73 @@
+{
+  "schema_version": "learn-1.0.0",
+  "format": "csv",
+  "encoding": "utf-8",
+  "newline": "lf",
+  "header": true,
+  "path": "crypto/data/learn/equity.csv",
+  "column_order_locked": true,
+  "notes": "UTC calendar dates. series_id=LEARN only (never H2/H6). venue=coinbase_public_sim. _pct columns are percentage points.",
+  "columns": [
+    {
+      "name": "date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "series_id",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "LEARN"
+      ]
+    },
+    {
+      "name": "venue",
+      "type": "enum",
+      "required": true,
+      "values": [
+        "coinbase_public_sim"
+      ]
+    },
+    {
+      "name": "equity_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "cash_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "holdings_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "daily_return_pct",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "cum_return_pct",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "drawdown_pct",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "fees_usd",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "open_r_sum",
+      "type": "number",
+      "required": true
+    }
+  ]
+}

@@ -54,3 +54,9 @@ export function pulseIn(el: HTMLElement | null) {
   if (!el || prefersReducedMotion()) return;
   animate(el, { opacity: [0.35, 1] }, { duration: 0.32, ease: 'easeOut' });
 }
+
+/** New feed row / refreshed timestamp: fade + 4px drop. Static under reduced motion. */
+export function rowIn(el: HTMLElement | null) {
+  if (!el || prefersReducedMotion()) return;
+  animate(el, { opacity: [0, 1], transform: ['translateY(-4px)', 'translateY(0px)'] }, { duration: 0.34, ease: [0.22, 1, 0.36, 1] });
+}

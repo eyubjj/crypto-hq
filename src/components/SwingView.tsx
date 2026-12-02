@@ -1,6 +1,6 @@
 import type { SwingDesk } from '../data.ts';
 import {
-  SWING_HEALTH_LABEL, SWING_REASON_LABEL, bookSummary, flatNote, fmtR, isFlatBook, swingKpis,
+  SWING_HEALTH_LABEL, SWING_REASON_LABEL, bookSummary, flatNote, fmtR, isFlatBook, strategyCode, swingHealthReason, swingKpis,
   type SwingPosition, type SwingTradeRow,
 } from '../lib/swing.ts';
 import { fmtDate, fmtPct, fmtPp, fmtUsd, signClass } from '../lib/format.ts';
@@ -138,7 +138,9 @@ function SwingKpiStrip({ swing }: { swing: SwingDesk }) {
 function SwingStatusStrip({ swing }: { swing: SwingDesk }) {
   const s = swing.payload.status;
   const h = SWING_HEALTH_LABEL[s.health.status] ?? SWING_HEALTH_LABEL.warn;
+  const reason = swingHealthReason(s);
   return (
+    <>
     <div className="swing-status" data-testid="swing-status">
       <div className="swing-status-main">
         <span className={`pill tone-${h.tone}`} data-testid="swing-health" data-health={s.health.status}>
@@ -153,6 +155,8 @@ function SwingStatusStrip({ swing }: { swing: SwingDesk }) {
         {swing.payload.source.kind === 'starting_book' ? <span>{swing.payload.source.label}</span> : null}
       </div>
     </div>
+    {reason ? <p className="health-reason" data-testid="swing-health-reason">{reason}</p> : null}
+    </>
   );
 }
 
@@ -176,7 +180,7 @@ function SwingPositions({ rows }: { rows: readonly SwingPosition[] }) {
       <tbody>
         {sorted.map((p) => (
           <tr key={`${p.ticker}-${p.signal_date}`} data-testid={`swing-pos-${p.ticker}`}>
-            <td data-label="Ticker"><span className="ins">{p.ticker}</span><span className="muted"> {p.strategy}</span></td>
+            <td data-label="Ticker"><span className="ins">{p.ticker}</span><span className="muted"> {strategyCode(p.strategy)}</span></td>
             <td data-label="Status"><span className={p.status === 'open' ? 'side' : 'muted'}>{p.status === 'open' ? 'Open' : 'Pending'}</span></td>
             <td className="r num" data-label="Qty">{p.qty}</td>
             <td className="r num" data-label="Entry">{price(p.entry)}</td>
@@ -208,7 +212,7 @@ function SwingTrades({ rows }: { rows: readonly SwingTradeRow[] }) {
       <tbody>
         {rows.map((t, i) => (
           <tr key={`${t.ticker}-${t.entry_date}-${i}`}>
-            <td data-label="Ticker"><span className="ins">{t.ticker}</span><span className="muted"> {t.strategy}</span></td>
+            <td data-label="Ticker"><span className="ins">{t.ticker}</span><span className="muted"> {strategyCode(t.strategy)}</span></td>
             <td className="num" data-label="Entry">{fmtDate(t.entry_date)}</td>
             <td className="num" data-label="Exit">{fmtDate(t.exit_date)}</td>
             <td className="muted" data-label="Reason">{SWING_REASON_LABEL[t.reason] ?? t.reason}</td>

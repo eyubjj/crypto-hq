@@ -1,0 +1,2 @@
+date,series_id,venue,equity_usd,cash_usd,holdings_usd,daily_return_pct,cum_return_pct,drawdown_pct,fees_usd,open_r_sum
+2026-12-02,LEARN,coinbase_public_sim,4980.60,2938.27,2042.33,-0.3900,-0.3900,-0.3900,19.40,0.0000

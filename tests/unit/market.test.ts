@@ -171,13 +171,14 @@ describe('reconnect backoff and hash routes', () => {
     const mid = () => 0.5;
     expect([1, 2, 3, 4, 5, 6, 7, 12].map((n) => backoffMs(n, mid))).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]);
   });
-  it('maps hashes to views, default Overview', () => {
-    expect(viewFromHash('')).toBe('overview');
+  it('maps hashes to views, default Live Learning', () => {
+    expect(viewFromHash('')).toBe('learn');
+    expect(viewFromHash('#learn')).toBe('learn');
     expect(viewFromHash('#overview')).toBe('overview');
     expect(viewFromHash('#market')).toBe('market');
     expect(viewFromHash('#/Market')).toBe('market');
     expect(viewFromHash('#swing')).toBe('swing');
     expect(viewFromHash('#/Swing')).toBe('swing');
-    expect(viewFromHash('#nope')).toBe('overview');
+    expect(viewFromHash('#nope')).toBe('learn');
   });
 });

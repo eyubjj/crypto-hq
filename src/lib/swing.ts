@@ -5,11 +5,13 @@
  */
 import { typeRows, validateCsv, type ColumnsDoc } from './csv.ts';
 import { MINUS, fmtDate } from './format.ts';
+import { safeText } from './safe-text.ts';
 import swingEquityCols from '../../schemas/swing/v1/equity.columns.json';
 import swingTradesCols from '../../schemas/swing/v1/trades.columns.json';
 
 export type SwingSeriesId = 'SWING_S4' | 'BH_SPY';
-export type SwingStrategy = 'S1' | 'S4';
+/** Known codes are S1 and S4; anything else (e.g. S3) is rendered as the raw code. */
+export type SwingStrategy = 'S1' | 'S4' | (string & {});
 export type SwingHealth = 'ok' | 'warn' | 'blocked';
 export type SwingExitReason = 'target' | 'stop' | 'be_stop' | 'unknown';
 
@@ -56,7 +58,8 @@ export interface SwingStatusFile {
     planned: number;
     submitted: number;
   };
-  health: { status: SwingHealth; warnings: string[] };
+  /** reason: optional safe one-liner Trader is adding; shown only through safeText(). Warnings are never shown. */
+  health: { status: SwingHealth; warnings: string[]; reason?: string };
 }
 
 export interface SwingPosition {
@@ -290,14 +293,33 @@ export interface SwingDesk {
   trades: SwingTradeRow[];
 }
 
+/** Strategy code as shown in tables: the raw code (S1, S3, S4, ...), trimmed and short; "—" when missing. */
+export function strategyCode(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) return '—';
+  return raw.trim().slice(0, 16);
+}
+
+/** Optional health.reason under the swing health badge, through the shared safe-text rule (null = badge only). */
+export function swingHealthReason(s: Pick<SwingStatusFile, 'health'> | null | undefined): string | null {
+  return safeText(s?.health?.reason);
+}
+
+/**
+ * Browser-side columns: strategy and series_id are read as free text so a new code (e.g. S3, or a new equity series)
+ * renders (or is ignored by the chart) instead of hiding the whole book. The build still validates against the contract (CRYPTO_HQ_SWING_SCHEMA_DIR or the verbatim copy).
+ */
+export function tolerantSwingDoc(doc: ColumnsDoc): ColumnsDoc {
+  return { ...doc, columns: doc.columns.map((c) => (c.name === 'strategy' || c.name === 'series_id' ? { ...c, type: 'string', values: undefined } : c)) };
+}
+
 /** The swing block is optional: a missing or malformed one never blocks the crypto desk. */
 export function parseSwing(sw: SwingPayload | undefined | null): SwingDesk | null {
   if (!sw || typeof sw !== 'object' || !sw.status || !sw.positions || !Array.isArray(sw.positions.positions)) return null;
   try {
     return {
       payload: sw,
-      series: parseSwingEquity(sw.equity_csv, swingEquityCols as ColumnsDoc),
-      trades: parseSwingTrades(sw.trades_csv, swingTradesCols as ColumnsDoc),
+      series: parseSwingEquity(sw.equity_csv, tolerantSwingDoc(swingEquityCols as ColumnsDoc)),
+      trades: parseSwingTrades(sw.trades_csv, tolerantSwingDoc(swingTradesCols as ColumnsDoc)),
     };
   } catch {
     return null;

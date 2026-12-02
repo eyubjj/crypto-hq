@@ -14,14 +14,17 @@ import { MarketView } from './MarketView.tsx';
 import { SwingView } from './SwingView.tsx';
 import { isFlatBook, pacificDate, swingTopbarMeta } from '../lib/swing.ts';
 import { useHashView, type View } from '../lib/route.ts';
+import { LearnBoundary, LearnNotice, LearnView, useNow } from './LearnView.tsx';
+import { learnTopbarMeta } from '../lib/learn.ts';
 
 const VIEWS: { id: View; label: string }[] = [
+  { id: 'learn', label: 'Live Learning' },
   { id: 'overview', label: 'Overview' },
   { id: 'market', label: 'Market' },
   { id: 'swing', label: 'Swing (stocks)' },
 ];
 
-export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) {
+export function Dashboard({ desk, onLock, updatedAt }: { desk: Desk; onLock: () => void; updatedAt: number }) {
   const { payload } = desk;
   const { status, qa_gate: qa, hypotheses, positions, source } = payload;
   const [sel, setSel] = useState<Selection>(() => defaultSelection(status));
@@ -49,6 +52,10 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
   const pacificToday = pacificDate();
   const swingFlat = sw ? isFlatBook(sw.payload.status, sw.payload.positions.positions, sw.trades) : false;
   const isSwing = view === 'swing';
+  const isLearn = view === 'learn';
+  const now = useNow();
+  let learnMeta = 'Simulated paper';
+  try { learnMeta = learnTopbarMeta(desk.learn, now); } catch { /* keep the plain label */ }
 
   const pick = (hypothesis: HypothesisId, venue: Venue) => {
     setSel({ hypothesis, venue });
@@ -69,7 +76,9 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
             ))}
           </nav>
           <div className="topbar-meta">
-            {isSwing ? (
+            {isLearn ? (
+              <span className="sprint num" data-testid="topbar-learn-meta">{learnMeta}</span>
+            ) : isSwing ? (
               <span className="sprint num" data-testid="topbar-swing-meta">{swingTopbarMeta(sw?.payload.status ?? null, swingFlat, pacificToday)}</span>
             ) : (
               <span className="sprint num" title={status.sprint.name} data-testid="topbar-sprint">
@@ -83,12 +92,20 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
             </button>
           </div>
         </div>
-        {source.kind === 'fixture' && !isSwing ? (
+        {source.kind === 'fixture' && !isSwing && !isLearn ? (
           <div className="banner" role="note" data-testid="fixture-banner"><span className="banner-dot" aria-hidden="true" />{source.label}</div>
         ) : null}
       </header>
 
       <main className="shell" ref={mainRef}>
+        {isLearn ? (
+          <div className="view learn" data-testid="view-learn">
+            <LearnBoundary fallback={<LearnNotice />}>
+              <LearnView learn={desk.learn} updatedAt={updatedAt} />
+            </LearnBoundary>
+          </div>
+        ) : null}
+
         <div className="view" data-testid="view-overview" hidden={view !== 'overview'}>
           <section className="kpi-section" aria-label="Desk snapshot">
             <KpiStrip status={status} qa={qa} deskLabel={status.active_hypothesis ? `${status.active_hypothesis} · ${status.venue_mode === 'side_by_side' ? 'side by side' : VENUE_LABEL[status.venue_mode]}` : 'Desk summary'} />
@@ -136,7 +153,9 @@ export function Dashboard({ desk, onLock }: { desk: Desk; onLock: () => void }) 
         <footer className="foot">
           <p>Read-only paper research. No orders, no keys, not advice.</p>
           <p className="muted num">
-            {isSwing
+            {isLearn
+              ? <>Simulated paper sleeve · learn schema {desk.learn.kind === 'ok' ? desk.learn.payload.status.schema_version : 'n/a'} · built {fmtDate(source.built_at)} ·{' '}</>
+              : isSwing
               ? <>Swing data to {sw ? fmtDate(sw.payload.status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · swing schema {sw?.payload.status.schema_version ?? 'n/a'} ·{' '}</>
               : <>Data to {status.last_bar_date ? fmtDate(status.last_bar_date) : 'n/a'} · built {fmtDate(source.built_at)} · schema {status.schema_version} ·{' '}</>}
             Charts by <a href="https://www.tradingview.com/" rel="noreferrer noopener" target="_blank">TradingView Lightweight Charts</a>

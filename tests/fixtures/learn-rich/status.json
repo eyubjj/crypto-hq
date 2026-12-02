@@ -1,0 +1,44 @@
+{
+  "schema_version": "learn-1.0.0",
+  "generated_at": "2026-12-08T20:00:00Z",
+  "role": "learning",
+  "venue": "coinbase_public_sim",
+  "mode": "paper_only",
+  "starting_equity_usd": 5000,
+  "paper": {
+    "starting_equity_usd": 5000,
+    "current_equity_usd": 4851.63,
+    "cash_usd": 1591.64,
+    "holdings_usd": 3259.99,
+    "unrealized_pnl_usd": 60,
+    "realized_pnl_usd": -177.97,
+    "return_pct": -2.97,
+    "max_drawdown_pct": -3.75,
+    "open_positions": 8,
+    "max_open": 8,
+    "gross_exposure_usd": 3259.99,
+    "gross_exposure_x": 0.671937,
+    "kill_switch": "active",
+    "kill_switch_reason": null
+  },
+  "risk": {
+    "risk_pct_per_trade": 0.008,
+    "risk_pct_band": [
+      0.005,
+      0.01
+    ],
+    "gross_cap": 1,
+    "max_open": 8,
+    "cost_per_side": 0.0095,
+    "cost_note": "Synthetic test book. Simulated only."
+  },
+  "last_bar": {
+    "timeframe": "FOUR_HOUR",
+    "start": "2026-12-08T16:00:00Z",
+    "closed": true,
+    "last_closed_daily": "2026-12-07"
+  },
+  "last_bar_date": "2026-12-07",
+  "health": "ok",
+  "note": "Synthetic test book for Crypto HQ tests. Not real."
+}

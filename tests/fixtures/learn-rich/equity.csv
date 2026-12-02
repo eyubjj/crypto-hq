@@ -1,0 +1,8 @@
+date,series_id,venue,equity_usd,cash_usd,holdings_usd,daily_return_pct,cum_return_pct,drawdown_pct,fees_usd,open_r_sum
+2026-12-02,LEARN,coinbase_public_sim,4985.20,2991.12,1994.08,-0.2960,-0.2960,-0.2960,72.62,0.3000
+2026-12-03,LEARN,coinbase_public_sim,5031.40,3018.84,2012.56,0.9267,0.6280,0.0000,72.62,0.3000
+2026-12-04,LEARN,coinbase_public_sim,4968.70,2981.22,1987.48,-1.2462,-0.6260,-1.2462,72.62,0.3000
+2026-12-05,LEARN,coinbase_public_sim,4902.90,2941.74,1961.16,-1.3243,-1.9420,-2.5540,72.62,0.3000
+2026-12-06,LEARN,coinbase_public_sim,4861.30,2916.78,1944.52,-0.8485,-2.7740,-3.3808,72.62,0.3000
+2026-12-07,LEARN,coinbase_public_sim,4842.80,2905.68,1937.12,-0.3806,-3.1440,-3.7485,72.62,0.3000
+2026-12-08,LEARN,coinbase_public_sim,4845.23,2907.14,1938.09,0.0502,-3.0954,-3.7002,72.62,1.5000

@@ -110,6 +110,63 @@ export function validateCsv(text: string, doc: ColumnsDoc, maxErrors = 25): CsvR
   return { ok: errors.length === 0, errors, header, rows };
 }
 
+/** Type check one non-blank cell. Returns an error message (without the line prefix) or null. */
+export function checkCell(col: ColumnSpec, v: string): string | null {
+  switch (col.type) {
+    case 'date': return isIsoDate(v) ? null : `${col.name} "${v}" is not YYYY-MM-DD`;
+    case 'datetime': return isIsoTimestampZ(v) ? null : `${col.name} "${v}" is not ISO-8601 ending in Z`;
+    case 'number': return isCsvNumber(v) ? null : `${col.name} "${v}" is not a plain number`;
+    case 'integer': return /^-?[0-9]+$/.test(v) ? null : `${col.name} "${v}" is not an integer`;
+    case 'enum': return (col.values ?? []).includes(v) ? null : `${col.name} "${v}" not in [${(col.values ?? []).join(', ')}]`;
+    default: return null;
+  }
+}
+
+/**
+ * By-name validation (column order not locked): every required column must be in the header, optional columns may be
+ * absent (their cells read as ""), unknown extra columns are ignored, duplicate header names fail. Lenient about
+ * transport details the ordered validator rejects: a UTF-8 BOM and CRLF newlines are accepted.
+ * Rows carry only the documented columns.
+ */
+export function validateCsvByName(text: string, doc: ColumnsDoc, maxErrors = 25): CsvResult {
+  const errors: string[] = [];
+  const push = (e: string) => { if (errors.length < maxErrors) errors.push(e); };
+  const clean = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).replace(/\r\n?/g, '\n');
+  const table = parseCsv(clean);
+  const header = (table[0] ?? []).map((h) => h.trim());
+  if (header.length === 0 || (header.length === 1 && header[0] === '')) {
+    push('empty file: no header row');
+    return { ok: false, errors, header, rows: [] };
+  }
+  const dup = header.filter((h, i) => header.indexOf(h) !== i);
+  if (dup.length) push(`duplicate header column(s): ${[...new Set(dup)].join(', ')}`);
+  const missing = doc.columns.filter((c) => c.required && !header.includes(c.name)).map((c) => c.name);
+  if (missing.length) push(`missing required column(s): ${missing.join(', ')}`);
+  if (errors.length) return { ok: false, errors, header, rows: [] };
+  const idx = new Map(doc.columns.map((c) => [c.name, header.indexOf(c.name)]));
+  const rows: Record<string, string>[] = [];
+  for (let r = 1; r < table.length; r++) {
+    const cells = table[r] as string[];
+    const line = r + 1;
+    if (cells.length === 1 && cells[0] === '') { push(`line ${line}: blank line`); continue; }
+    if (cells.length !== header.length) { push(`line ${line}: expected ${header.length} cells, got ${cells.length}`); continue; }
+    const rec: Record<string, string> = {};
+    for (const col of doc.columns) {
+      const i = idx.get(col.name) ?? -1;
+      const v = i >= 0 ? (cells[i] as string).trim() : '';
+      rec[col.name] = v;
+      if (v === '') {
+        if (col.required) push(`line ${line}: ${col.name} is required`);
+        continue;
+      }
+      const bad = checkCell(col, v);
+      if (bad) push(`line ${line}: ${bad}`);
+    }
+    rows.push(rec);
+  }
+  return { ok: errors.length === 0, errors, header, rows };
+}
+
 /** Extra equity.csv rules from contract §10.2 (unique date/series, ascending dates, venue/series agreement). */
 export function validateEquitySemantics(rows: Record<string, string>[], maxErrors = 25): string[] {
   const errors: string[] = [];
