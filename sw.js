@@ -1,8 +1,8 @@
 /* Crypto HQ service worker (generated). */
-const VERSION = "80c15acbd38f";
+const VERSION = "577da593ae34";
 const SHELL = 'crypto-hq-shell-' + VERSION;
 const ENVELOPE = 'crypto-hq-envelope-v2';
-const PRECACHE = ["/crypto-hq/","/crypto-hq/index.html","/crypto-hq/manifest.webmanifest","/crypto-hq/fonts/mona-sans-latin-standard-normal.woff2","/crypto-hq/icons/icon-192.png","/crypto-hq/icons/icon-512.png","/crypto-hq/icons/icon.svg","/crypto-hq/assets/index-DPLohCJ1.js","/crypto-hq/assets/index-Dg0hcg63.css"];
+const PRECACHE = ["/crypto-hq/","/crypto-hq/index.html","/crypto-hq/manifest.webmanifest","/crypto-hq/fonts/mona-sans-latin-standard-normal.woff2","/crypto-hq/icons/icon-192.png","/crypto-hq/icons/icon-512.png","/crypto-hq/icons/icon.svg","/crypto-hq/assets/index-xQzkAjOG.js","/crypto-hq/assets/index-DNBzY6H4.css"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
